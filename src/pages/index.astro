@@ -1,0 +1,330 @@
+---
+import Base from '../layouts/Base.astro';
+import { base } from '../lib/base';
+
+const repo = 'https://github.com/GaoXanSheng/SHUNSAI';
+const releases = 'https://github.com/GaoXanSheng/SHUNSAI/releases';
+const guide = `${base}docs/getting-started/`;
+
+const highlights = [
+  {
+    icon: '🎬',
+    tag: '实时合成',
+    title: '图层 · 关键帧 · 镜头，一条时间线搞定',
+    body: '角色、视频、网页、文字与特效按图层叠进同一个舞台，位移/缩放/旋转/防抖全可打关键帧，整场镜头运动与转场自由编排。改动哪里，画面立刻响应。',
+    note: 'Direct2D 直绘 · 16.6ms 帧预算 · 零捕获延迟',
+  },
+  {
+    icon: '🎨',
+    tag: '视觉风格',
+    title: '24 套风格 · 一键 Omakase 重抽',
+    body: '从冷峻的黑白色差、绯红信号，到樱花、深海、蒸汽波、鎏金夜……配色、质感与动效基调整套切换。不想逐个挑，一键随机整套重抽，满意的行可先锁定。',
+    note: '24 套整体风格 · 十类手法组 · 随机与锁定',
+  },
+  {
+    icon: '🧩',
+    tag: 'VTS 联动',
+    title: '表情、动作、染色跟着音乐一起演',
+    body: '直连 VTube Studio：在播放头触发表情与动作热键，给角色打位移关键帧、做自动节拍染色，甚至按角色姿态实时校准镜头，让皮套真正唱进画面里。',
+    note: '表情 / 动作 / 位移 / 染色 / 镜头跟随',
+  },
+  {
+    icon: '🛡️',
+    tag: '智能避让',
+    title: '读取角色轮廓，文字永远不挡脸',
+    body: '基于 VTS 的 ArtMesh 与轮廓数据实时计算安全区，炫酷歌词与粒子自动环绕在角色身侧跳动，你的立绘始终是视觉焦点，横屏竖屏都能自由排版。',
+    note: 'ArtMesh 轮廓避让 · 安全区虚线指引',
+  },
+  {
+    icon: '⚡',
+    tag: '推流性能',
+    title: 'Spout 显存直通，不占推流 CPU',
+    body: '画面由 GPU 直接共享给 OBS，不落地、不截屏、不走窗口捕获。主通道之外还支持透明底、绿幕与黑幕，叠层、抠像、合成随你挑，低配电脑也能流畅开唱。',
+    note: 'GPU 零拷贝 · 透明 / 绿幕 / 黑幕',
+  },
+  {
+    icon: '🔒',
+    tag: '安全离线',
+    title: '纯本地运行 · 音频歌词绝不上传',
+    body: '音频、工程与本地缓存全程留在你的电脑里，不经过第三方服务器中转。云端搜歌直连酷狗 / 网易云，登录凭据只存本机。零捆绑，创作成果权利完全归你。',
+    note: '酷狗 / 网易云本机登录 · 输出物版权归创作者',
+  },
+];
+
+const steps = [
+  { num: '01', step: 'Step 1', title: '载入歌曲', desc: '本地拖入音频，或在软件内直接搜酷狗 / 网易云曲库。载入即自动分析节拍，歌词与节奏自动就位。' },
+  { num: '02', step: 'Step 2', title: '架起舞台', desc: '挑一套视觉风格或一键随机，连上 VTS 接入皮套，打好表情与镜头关键帧，智能避让自动让文字绕开角色。' },
+  { num: '03', step: 'Step 3', title: 'OBS 开播', desc: '在 OBS 来源里添加「Spout2 捕获」，选中 SHUNSAI-Live，透明或绿幕底随取随用，开麦即唱。' },
+];
+
+const outputs = [
+  { name: 'OBS 直播推流', badge: 'LIVE', desc: 'Spout 共享纹理直通，0 延迟、0 损耗，免去窗口捕获与绿幕抠像。' },
+  { name: '透明叠加', badge: 'ALPHA', desc: '渲染透明背景，直接把歌词与特效叠在任意画面上。' },
+  { name: '绿幕', badge: 'KEY', desc: '单色绿幕底，在 OBS 里加「色度键」一键抠净。' },
+  { name: '黑幕', badge: 'SCREEN', desc: '纯黑底叠层，混合模式设「滤色」即黑色变透明。' },
+  { name: '镜头运动', badge: 'CAM', desc: '全局与角色镜头独立关键帧，推拉摇移自动平滑插值。' },
+  { name: '转场', badge: 'TRANS', desc: '按播放头插入转场，段落之间自然衔接不突兀。' },
+  { name: 'VTS 角色驱动', badge: 'VTS', desc: '表情、动作、位移与染色实时写入 VTube Studio。' },
+  { name: '中 / 英 / 日界面', badge: 'i18n', desc: '内置简中、English、日本語三套语言，随系统切换。' },
+];
+
+const styles = [
+  { en: 'noir', zh: '黑白色差', c: '#111111' },
+  { en: 'crimson', zh: '绯红信号', c: '#8e1b28' },
+  { en: 'caution', zh: '警示', c: '#e8b800' },
+  { en: 'magenta', zh: '洋红波普', c: '#e6007a' },
+  { en: 'paper', zh: '纸墨', c: '#ece9e3' },
+  { en: 'hud', zh: '暗色 HUD', c: '#1c2026' },
+  { en: 'mint', zh: '薄荷终端', c: '#0b3d38' },
+  { en: 'specimen', zh: '标本', c: '#2a2622' },
+  { en: 'transit', zh: '交通标识', c: '#6b6a1f' },
+  { en: 'blueprint', zh: '蓝图', c: '#1d5fbf' },
+  { en: 'rouge', zh: '胭脂渐变', c: '#d6455a' },
+  { en: 'mono', zh: '单色 RGB', c: '#7a7a7a' },
+  { en: 'sakura', zh: '樱花', c: '#f3b8cf' },
+  { en: 'ocean', zh: '深海', c: '#0d3b57' },
+  { en: 'sunset', zh: '晚霞渐变', c: '#f08a5d' },
+  { en: 'forest', zh: '森林手账', c: '#4e6b4a' },
+  { en: 'vapor', zh: '蒸汽波', c: '#c3a6ff' },
+  { en: 'newsprint', zh: '报纸', c: '#b9b3a6' },
+  { en: 'synth80', zh: '合成器 80s', c: '#c4177e' },
+  { en: 'kraft', zh: '牛皮纸', c: '#b78a55' },
+  { en: 'candy', zh: '糖果', c: '#7fe0c8' },
+  { en: 'acid', zh: '酸性', c: '#a6ff00' },
+  { en: 'sumi', zh: '墨与朱', c: '#1a1a1a' },
+  { en: 'gold', zh: '鎏金夜', c: '#caa14a' },
+];
+
+const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像管','Hologram 全息','Kaleidoscope 万花筒','Kuwahara 油画','Prism 棱镜色散','VHS 磁带','Halftone 网点','Grain 颗粒','Film Halation 晕影','Motion Blur 动态模糊','Light Rays 光线','Duotone 双色','Posterize 色阶','Bokeh 散景粒子','Glass Shatter 碎玻璃','Speed Lines 速度线','Manga Panels 漫画分格','Drop Shadow 投影','Vignette 暗角','Letterbox 遮幅','Color Grade 调色'];
+---
+
+<Base>
+  <!-- 首屏 -->
+  <section class="hero">
+    <img class="hero__bg" src={`${base}hero-bg.svg`} alt="" aria-hidden="true" />
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="wrap wrap--wide hero__inner">
+      <div class="hero__grid">
+        <div class="hero__header">
+          <div class="hero__eyebrow-wrap">
+            <span class="badge">实时歌词与特效工作台</span>
+            <span class="badge badge--neutral">专为歌词 PV 与虚拟主播打造</span>
+          </div>
+          <h1>让歌词与虚拟角色，<br /><span class="grad-text">在直播间同频呼吸。</span></h1>
+          <p class="hero__lede">
+            瞬彩（ShunsaiLive）把歌词动效、VTS 虚拟角色和镜头运动放进同一个实时舞台。24 套风格跟着节拍动，表情和镜头能随音乐触发，避让让歌词绕开角色，画面经 Spout 直推 OBS。全部本地运行。
+          </p>
+          <div class="btn-row">
+            <span class="btn btn--primary btn--disabled" aria-disabled="true">敬请期待 · v3.2.8</span>
+            <a class="btn" href={guide}>3 分钟上手指南</a>
+            <a class="btn btn--subtle" href={releases} target="_blank" rel="noopener noreferrer">查看历史版本</a>
+            <div class="btn-row__group">
+              <a class="btn btn--subtle" href={`${base}docs/spout/`}>OBS 配置</a>
+              <a class="btn btn--subtle" href={`${base}docs/vts/`}>VTS 联动</a>
+            </div>
+          </div>
+          <div class="hero__meta">
+            <span class="hero__meta-item"><span class="hero__meta-dot"></span>Windows 10 / 11 · x64</span>
+            <span class="hero__meta-item">Direct2D 实时渲染</span>
+            <span class="hero__meta-item">新版开发中 · 敬请期待</span>
+          </div>
+        </div>
+
+        <div class="preview" aria-hidden="true">
+          <div class="preview__stage"></div>
+          <div class="preview__bar">
+            <span class="preview__dot"></span><span class="preview__dot"></span><span class="preview__dot"></span>
+            <span class="preview__tab">SHUNSAI · Live Stage</span>
+          </div>
+          <div class="preview__lyric">
+            <div class="preview__line">当<span class="hl">节拍</span>落下</div>
+            <div class="preview__sub">BEAT-SYNCED · VTS LINKED</div>
+          </div>
+          <div class="preview__eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="preview__tag">实时预览</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 为什么 -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__eyebrow">Why Shunsai</span>
+        <h2 class="section__title">为什么你的直播间需要瞬彩？</h2>
+        <p class="section__desc">
+          过去想要炫酷的歌词动效与角色互动，得在 AE 里逐字打轴、再手动对齐皮套动作。瞬彩把歌词、舞台与虚拟角色放进同一条时间线，让整场演出在直播里实时发生。
+        </p>
+      </div>
+      <div class="grid-2">
+        {highlights.map((item) => (
+          <div class="card">
+            <div class="card__icon">{item.icon}</div>
+            <div class="card__head"><span class="card__tag">{item.tag}</span></div>
+            <h3 class="card__title">{item.title}</h3>
+            <p class="card__body">{item.body}</p>
+            <div class="card__footer">{item.note}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 三步开播 -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__eyebrow">Quick Start</span>
+        <h2 class="section__title">小白三步，开播</h2>
+        <p class="section__desc">不用懂动效工程，也不用逐帧对齐。架起舞台只要三步。</p>
+      </div>
+      <div class="steps">
+        {steps.map((s) => (
+          <div class="step-card">
+            <div class="step-card__num">{s.num}<span class="step-card__num-label">{s.step}</span></div>
+            <h3 class="step-card__title">{s.title}</h3>
+            <p class="step-card__desc">{s.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 工作台界面 -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__eyebrow">Interface</span>
+        <h2 class="section__title">直观的实时舞台工作台</h2>
+        <p class="section__desc">左侧图层与舞台素材，中间实时预览与安全区，右侧属性检查器与关键帧曲线。所见即所得，改动哪里，画面立刻响应。</p>
+      </div>
+      <div class="workspace" aria-label="瞬彩工作台界面示意">
+        <div class="workspace__bar">
+          <span class="workspace__dot"></span><span class="workspace__dot"></span><span class="workspace__dot"></span>
+          <span class="workspace__title">SHUNSAI 瞬彩 · PV 工作台</span>
+        </div>
+        <div class="workspace__body">
+          <aside class="workspace__side">
+            <div class="ws-label">图层</div>
+            <div class="ws-layer is-active"><span class="ws-layer__dot"></span>歌词 · 主视觉</div>
+            <div class="ws-layer"><span class="ws-layer__dot" style="background:linear-gradient(120deg,#54d9ff,#7777ff)"></span>角色 · VTS</div>
+            <div class="ws-layer"><span class="ws-layer__dot" style="background:linear-gradient(120deg,#ef71e8,#7777ff)"></span>背景 · 视频</div>
+            <div class="ws-layer"><span class="ws-layer__dot" style="background:#3ddc84"></span>特效 · Bloom</div>
+            <div class="ws-layer"><span class="ws-layer__dot" style="background:#626e91"></span>全局调色</div>
+          </aside>
+          <div class="workspace__center">
+            <div class="ws-preview">
+              <div class="ws-preview__safe"></div>
+              <div class="ws-preview__text">从<span class="hl">此刻</span>开始发光</div>
+            </div>
+          </div>
+          <aside class="workspace__side workspace__side--right">
+            <div class="ws-label">检查器</div>
+            <div class="ws-param"><span>缩放</span><span class="ws-slider"></span></div>
+            <div class="ws-param"><span>旋转</span><span class="ws-param__val">12°</span></div>
+            <div class="ws-param"><span>不透明度</span><span class="ws-param__val">92%</span></div>
+            <div class="ws-param"><span>混合模式</span><span class="ws-param__val">Screen</span></div>
+            <div class="ws-param"><span>避让角色</span><span class="ws-param__val">开</span></div>
+            <div class="ws-param"><span>跟随镜头</span><span class="ws-param__val">是</span></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 输出方式 -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__eyebrow">Output</span>
+        <h2 class="section__title">一套舞台，多种出画方式</h2>
+        <p class="section__desc">同一套实时舞台可以直推 OBS 直播、做透明叠加、切绿幕或黑幕合成，也能驱动虚拟角色演出，横竖屏自由切换。</p>
+      </div>
+      <div class="grid-4">
+        {outputs.map((f) => (
+          <div class="format-card">
+            <div class="format-card__name"><span>{f.name}</span><span class="format-card__badge">{f.badge}</span></div>
+            <p class="format-card__desc">{f.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 24 套风格 -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__eyebrow">Styles</span>
+        <h2 class="section__title">24 套整体风格，覆盖冷峻到明亮</h2>
+        <p class="section__desc">整体风格决定配色、质感与动效基调。配合十类手法组（版式 / 入场 / 持续 / 出场 / 装饰 / 文字 / 背景 / 镜头 / 特效 / 转场）逐段精调。</p>
+      </div>
+      <div class="swatches">
+        {styles.map((s) => (
+          <div class="swatch">
+            <span class="swatch__chip" style={`background:${s.c}`}></span>
+            <div class="swatch__meta"><span class="swatch__zh">{s.zh}</span><span class="swatch__en">{s.en}</span></div>
+          </div>
+        ))}
+      </div>
+      <p class="section__desc" style="margin-top:1.4rem">不想逐套挑？点「一键 Omakase」把整套观感重抽一遍，满意的行先锁定，随机时自动跳过。</p>
+    </div>
+  </section>
+
+  <!-- 效果栈 -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__eyebrow">Effects</span>
+        <h2 class="section__title">内置效果栈，几十种即时可调</h2>
+        <p class="section__desc">基于 Direct2D 与 GPU 着色器的后处理效果，逐层叠加、参数实时预览，让画面质感一步到位。</p>
+      </div>
+      <div class="chips">
+        {effects.map((e) => <span class="chip">{e}</span>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 进阶 -->
+  <section class="section">
+    <div class="wrap">
+      <div class="dev-box">
+        <div class="dev-box__content">
+          <h3><span>⚙️ 为性能与稳定而生的渲染管线</span><span class="badge badge--neutral">进阶</span></h3>
+          <p>Direct2D 多线程工厂、画笔/渐变/几何池化、GPU 纹理池与 LRU 预算、低延迟交换链与帧泵驱动。崩溃转储、分级日志与实时性能监控随包附带，长时间直播也稳。</p>
+        </div>
+        <a class="btn btn--subtle" href={`${base}docs/advanced/`}>性能与高级设置 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载（敬请期待） -->
+  <section class="section">
+    <div class="wrap">
+      <div class="download-box">
+        <span class="badge">新版开发中</span>
+        <h2>新版本正在赶来的路上</h2>
+        <p>3.2.8 还在打包。GitHub 上现有的安装包跟本站写的新版本对不上，请以正式发布为准。</p>
+
+        <div class="btn-row">
+          <span class="btn btn--primary btn--disabled" aria-disabled="true">敬请期待 · v3.2.8</span>
+          <a class="btn" href={releases} target="_blank" rel="noopener noreferrer">查看历史版本</a>
+          <a class="btn btn--subtle" href={guide}>查看上手指南</a>
+        </div>
+
+        <p class="download-box__note">
+          想第一时间拿到新版？先到 <a href={releases} target="_blank" rel="noopener noreferrer">GitHub Releases</a> 关注发布动态；新版本打包完成后，此处会更新为正式下载入口。
+        </p>
+
+        <div class="download-box__footer">
+          <span>系统要求：Windows 10 / 11 64 位</span>
+          <span>·</span>
+          <span>安装包由 Inno Setup 纯净打包</span>
+          <span>·</span>
+          <span>首次运行需 .NET 10 桌面运行时</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

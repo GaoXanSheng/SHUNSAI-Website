@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { base } from '../../lib/base';
+
+const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="使用说明 — SHUNSAI 瞬彩"
+  description="瞬彩（ShunsaiLive）使用说明：快速上手、功能与手法、VTS 联动、直播推流（Spout）、性能与高级设置、隐私与许可。"
+>
+  <section class="doc">
+    <div class="wrap wrap--narrow">
+      <div class="doc__head">
+        <h1>使用说明</h1>
+        <p>从载入一首歌到实时推流，走一遍完整流程。</p>
+      </div>
+      <ul class="doc-index">
+        {docs.map((doc) => (
+          <li>
+            <a href={`${base}docs/${doc.id}/`}>
+              <span class="doc-index__title">{doc.data.title}</span>
+              <span class="doc-index__desc">{doc.data.description}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="section__desc" style="margin-top:2.5rem">
+        遇到文档没覆盖的问题？到 <a href="https://github.com/GaoXanSheng/SHUNSAI" target="_blank" rel="noopener noreferrer">GitHub</a> 提 Issue 反馈。
+      </p>
+    </div>
+  </section>
+</Base>

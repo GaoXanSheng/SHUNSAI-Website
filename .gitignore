@@ -1,0 +1,13 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs & misc
+*.log
+.DS_Store
+Thumbs.db
+_shot-*.png
+_*.png

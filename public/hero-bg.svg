@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1648" height="928" viewBox="0 0 1648 928">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101B45"/><stop offset=".55" stop-color="#25245F"/><stop offset="1" stop-color="#111A3A"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#8A6EFF" stop-opacity=".65"/><stop offset="1" stop-color="#5B54D8" stop-opacity="0"/></radialGradient>
+ <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#55D7FF" stop-opacity="0"/><stop offset=".48" stop-color="#9A79FF" stop-opacity=".8"/><stop offset="1" stop-color="#F07BEA" stop-opacity="0"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="28"/></filter>
+</defs>
+<rect width="1648" height="928" fill="url(#bg)"/>
+<ellipse cx="360" cy="730" rx="520" ry="240" fill="url(#glow)" filter="url(#blur)"/>
+<ellipse cx="1420" cy="210" rx="420" ry="300" fill="url(#glow)" filter="url(#blur)"/>
+<path d="M-90 735 C220 490 470 930 760 675 S1290 420 1740 670" fill="none" stroke="url(#ribbon)" stroke-width="56" opacity=".72"/>
+<path d="M-100 770 C230 560 450 980 790 710 S1290 490 1750 710" fill="none" stroke="#8B7BFF" stroke-opacity=".18" stroke-width="3"/>
+<g fill="#D5C9FF" opacity=".55">
+ <circle cx="110" cy="160" r="2"/><circle cx="255" cy="520" r="3"/><circle cx="480" cy="260" r="2"/>
+ <circle cx="650" cy="700" r="2"/><circle cx="1420" cy="510" r="3"/><circle cx="1540" cy="130" r="2"/>
+ <circle cx="1200" cy="770" r="2"/><circle cx="940" cy="100" r="2"/>
+</g>
+</svg>

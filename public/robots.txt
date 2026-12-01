@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shunsai.yunmouren.top/sitemap-index.xml

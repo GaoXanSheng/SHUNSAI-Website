@@ -1,0 +1,193 @@
+---
+import '../styles/global.css';
+import { base } from '../lib/base';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'SHUNSAI 瞬彩 — 歌词 PV 与 VTS 虚拟角色特效联动工作台',
+  description = '瞬彩（ShunsaiLive）是面向歌词 PV 与 VTS 虚拟角色联动的实时合成工作台：24 套视觉风格、Direct2D 直绘丝滑出帧、表情与镜头随歌律动、智能避让皮套，显存直推 OBS，纯本地离线运行。',
+} = Astro.props;
+
+const path = Astro.url.pathname;
+const canonical = new URL(path, Astro.site).href;
+const siteName = 'SHUNSAI 瞬彩';
+const ogImage = new URL(`${base}icon.png`, Astro.site).href;
+const homeUrl = new URL(base, Astro.site).href;
+
+const SEGMENT_LABELS: Record<string, string> = { docs: '使用说明' };
+const segments = path.slice(base.length).replace(/\/$/, '').split('/').filter(Boolean);
+
+const softwareApplication = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: '瞬彩',
+  alternateName: 'ShunsaiLive',
+  applicationCategory: 'MultimediaApplication',
+  applicationSubCategory: '歌词 PV 与虚拟角色联动工作台',
+  operatingSystem: 'Windows 10, Windows 11',
+  softwareVersion: '3.2.8',
+  description,
+  url: canonical,
+  downloadUrl: 'https://github.com/GaoXanSheng/SHUNSAI/releases',
+  inLanguage: 'zh-Hans',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
+  author: { '@type': 'Organization', name: 'SHUNSAI 瞬彩', url: 'https://github.com/GaoXanSheng/SHUNSAI' },
+};
+
+const webSite = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteName,
+  alternateName: 'ShunsaiLive',
+  url: homeUrl,
+  inLanguage: 'zh-Hans',
+};
+
+let structuredData: Record<string, unknown>[];
+if (segments.length === 0) {
+  structuredData = [softwareApplication, webSite];
+} else {
+  const crumbs = [{ name: '首页', url: homeUrl }];
+  let acc = base;
+  for (const [i, seg] of segments.entries()) {
+    acc += `${seg}/`;
+    const isLast = i === segments.length - 1;
+    crumbs.push({
+      name: isLast ? title.replace(/\s*—\s*SHUNSAI 瞬彩$/, '') : (SEGMENT_LABELS[seg] ?? seg),
+      url: new URL(acc, Astro.site).href,
+    });
+  }
+  structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })),
+    },
+  ];
+}
+
+const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c');
+
+const nav = [
+  { href: `${base}docs/getting-started/`, label: '快速上手' },
+  { href: `${base}docs/spout/`, label: '推流配置' },
+  { href: `${base}docs/vts/`, label: 'VTS 联动' },
+  { href: `${base}docs/features/`, label: '24 套风格', secondary: true },
+  { href: `${base}docs/`, label: '全部文档', secondary: true },
+];
+const isCurrent = (href: string) => path.replace(/\/$/, '') === href.replace(/\/$/, '');
+---
+
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="theme-color" content="#080a14" />
+    <link rel="icon" href={`${base}favicon.ico`} sizes="any" />
+    <link rel="apple-touch-icon" href={`${base}icon.png`} />
+    <script type="application/ld+json" is:inline set:html={structuredDataJson} />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap wrap--wide site-head__row">
+        <a class="brand" href={base} aria-label="SHUNSAI 瞬彩 首页">
+          <img class="brand__logo" src={`${base}icon.png`} width="34" height="34" alt="" />
+          <span class="brand__name">SHUNSAI <b>瞬彩</b></span>
+          <span class="brand__badge">歌词 PV · VTS 联动</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-label="展开导航" aria-expanded="false" data-nav-toggle>☰</button>
+        <nav class="site-nav" data-nav>
+          {nav.map((item) => (
+            <a
+              href={item.href}
+              class={item.secondary ? 'site-nav__secondary' : undefined}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+            >{item.label}</a>
+          ))}
+          <a href="https://github.com/GaoXanSheng/SHUNSAI" target="_blank" rel="noopener noreferrer" class="site-nav__gh">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap wrap--wide">
+        <div class="site-foot__row">
+          <div class="site-foot__brand">SHUNSAI 瞬彩 (ShunsaiLive) · 免费提供 · 专为歌词 PV 与虚拟主播定制</div>
+          <div class="site-foot__links">
+            <a href="https://github.com/GaoXanSheng/SHUNSAI" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <span aria-hidden="true">·</span>
+            <a href={`${base}docs/privacy/`}>隐私与许可</a>
+            <span aria-hidden="true">·</span>
+            <a href={`${base}docs/features/`}>功能与手法</a>
+            <span aria-hidden="true">·</span>
+            <a href={`${base}docs/`}>全部文档</a>
+          </div>
+        </div>
+        <p class="site-foot__legal">
+          用本工具制作的直播画面、视频与图片（输出物）版权归创作者所有；所使用的歌词、音乐与虚拟角色素材版权归各自权利人所有。部分后处理着色器算法改编自开源作品，详见「隐私与许可」中的第三方声明。
+        </p>
+      </div>
+    </footer>
+
+    <dialog class="lightbox" aria-label="放大查看图片"><img alt="" /></dialog>
+
+    <script>
+      // 移动端导航
+      const toggle = document.querySelector('[data-nav-toggle]');
+      const navEl = document.querySelector('[data-nav]');
+      if (toggle && navEl) {
+        toggle.addEventListener('click', () => {
+          const open = navEl.getAttribute('data-open') === 'true';
+          navEl.setAttribute('data-open', String(!open));
+          toggle.setAttribute('aria-expanded', String(!open));
+        });
+      }
+
+      // 图片灯箱
+      const dlg = document.querySelector('.lightbox');
+      const big = dlg && dlg.querySelector('img');
+      if (dlg && big) {
+        for (const el of document.querySelectorAll('.prose img, .shot-frame img')) {
+          el.classList.add('zoomable');
+          el.tabIndex = 0;
+          el.setAttribute('role', 'button');
+          el.setAttribute('aria-label', `放大查看：${el.alt || '图片'}`);
+          const open = () => { big.src = el.currentSrc || el.src; big.alt = el.alt; dlg.showModal(); };
+          el.addEventListener('click', open);
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+          });
+        }
+        dlg.addEventListener('click', () => dlg.close());
+      }
+
+      // 目录点条后收起
+      for (const a of document.querySelectorAll('.toc__panel a')) {
+        a.addEventListener('click', () => a.closest('details')?.removeAttribute('open'));
+      }
+    </script>
+  </body>
+</html>
