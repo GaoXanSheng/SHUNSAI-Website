@@ -1,11 +1,13 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// 站点域名（自定义域名时 site 用完整域名、base 用 '/'；改域名时两者一起改）。
-const origin = 'https://shunsai.yunmouren.top';
+// 当前以 GitHub Pages 项目站发布：https://yunmouren.top/SHUNSAI-Website/
+// 若改为独立子域名（如 shunsai.yunmouren.top）在域名根路径服务，
+// 把 origin 改成该域名、base 改回 '/'，两者要一起改。
+const origin = 'https://yunmouren.top';
 
 export default defineConfig({
   site: origin,
-  base: '/',
+  base: '/SHUNSAI-Website',
   integrations: [sitemap()],
 });
