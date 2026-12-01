@@ -6,66 +6,95 @@ const repo = 'https://github.com/GaoXanSheng/SHUNSAI';
 const releases = 'https://github.com/GaoXanSheng/SHUNSAI/releases';
 const guide = `${base}docs/getting-started/`;
 
+const engines = [
+  {
+    name: 'Folia 歌词舞台',
+    tag: '轻量出画',
+    desc: '面向只想把歌词排好看的场景。8 种排版模式（Still / Classic / Partita / Cadenza / Fume / Monet / Claddagh / Tilt），4 种舞台背景，选字体和字号就能播。歌单动态、延迟补偿都能单独调。',
+    points: '8 种排版 · 4 种背景 · 字体与动态强度可调',
+  },
+  {
+    name: '动态 PV 引擎',
+    tag: '完整合成',
+    desc: '要在歌词之外叠角色、视频、网页、特效和镜头运动时用这套。图层、关键帧、镜头与转场都在一条时间线上，右侧属性面板逐项调，改动实时反映到画面。',
+    points: '图层 / 关键帧 / 镜头 / 转场 / 效果库',
+  },
+];
+
 const highlights = [
   {
-    icon: '🎬',
-    tag: '实时合成',
-    title: '图层 · 关键帧 · 镜头，一条时间线搞定',
-    body: '角色、视频、网页、文字与特效按图层叠进同一个舞台，位移/缩放/旋转/防抖全可打关键帧，整场镜头运动与转场自由编排。改动哪里，画面立刻响应。',
-    note: 'Direct2D 直绘 · 16.6ms 帧预算 · 零捕获延迟',
+    icon: '🎚️',
+    tag: '两套引擎',
+    title: '歌词舞台和 PV 编辑，按需要切',
+    body: '想快速出一版好看的歌词，用 Folia 歌词舞台；要做带角色、特效和运镜的完整 PV，切到动态 PV 引擎，或用顶部「高级编辑」进入。一个软件覆盖从简到繁。',
+    note: 'Folia 歌词舞台 · 动态 PV 引擎',
   },
   {
     icon: '🎨',
     tag: '视觉风格',
-    title: '24 套风格 · 一键 Omakase 重抽',
-    body: '从冷峻的黑白色差、绯红信号，到樱花、深海、蒸汽波、鎏金夜……配色、质感与动效基调整套切换。不想逐个挑，一键随机整套重抽，满意的行可先锁定。',
-    note: '24 套整体风格 · 十类手法组 · 随机与锁定',
+    title: '24 套整体风格，配随机种子重抽',
+    body: '从黑白色差、绯红信号到樱花、深海、蒸汽朋克、鎏金夜，配色、质感、动效基调整套切换。不满意就换随机种子，或按十类手法组逐段改。',
+    note: '24 套风格 · 10 类手法组 · 随机种子',
   },
   {
     icon: '🧩',
     tag: 'VTS 联动',
-    title: '表情、动作、染色跟着音乐一起演',
-    body: '直连 VTube Studio：在播放头触发表情与动作热键，给角色打位移关键帧、做自动节拍染色，甚至按角色姿态实时校准镜头，让皮套真正唱进画面里。',
+    title: '表情、动作、染色，跟音乐一起演',
+    body: '通过 WebSocket 连 VTube Studio：在播放头触发表情和动作热键，给角色打位移关键帧，按节拍自动染色，还能让镜头跟着角色走。',
     note: '表情 / 动作 / 位移 / 染色 / 镜头跟随',
   },
   {
     icon: '🛡️',
     tag: '智能避让',
-    title: '读取角色轮廓，文字永远不挡脸',
-    body: '基于 VTS 的 ArtMesh 与轮廓数据实时计算安全区，炫酷歌词与粒子自动环绕在角色身侧跳动，你的立绘始终是视觉焦点，横屏竖屏都能自由排版。',
-    note: 'ArtMesh 轮廓避让 · 安全区虚线指引',
+    title: '读取皮套轮廓，歌词绕开脸',
+    body: '用 VTS 的 ArtMesh 和轮廓点算安全区，歌词和特效贴着角色形状绕开。安全区可选中央、左、右、上、下，间距用滑杆调；没接 VTS 时也能用固定留白。',
+    note: 'ArtMesh 轮廓 · 五向安全区 · 间距可调',
+  },
+  {
+    icon: '🔀',
+    tag: 'Spout 双向',
+    title: '外部画面挂进舞台，成品直推 OBS',
+    body: '一边把 VTS、游戏或别的程序的 Spout 画面导入成图层，一边用 SHUNSAI-Live 把合成结果推给 OBS。不用窗口捕获，不截屏。',
+    note: '导入 Spout 通道 · 广播 SHUNSAI-Live',
   },
   {
     icon: '⚡',
-    tag: '推流性能',
-    title: 'Spout 显存直通，不占推流 CPU',
-    body: '画面由 GPU 直接共享给 OBS，不落地、不截屏、不走窗口捕获。主通道之外还支持透明底、绿幕与黑幕，叠层、抠像、合成随你挑，低配电脑也能流畅开唱。',
-    note: 'GPU 零拷贝 · 透明 / 绿幕 / 黑幕',
+    tag: '性能',
+    title: '超分和渲染缩放，省 GPU 也清楚',
+    body: '支持边缘感知（FSR 风格）和 FSR 1.0（EASU）两种超分，渲染缩放可在 25% 到 100% 之间调，配合 VSync 和帧率上限，机器弱一点也能稳。',
+    note: 'Edge / FSR 1.0 · 25%–100% 缩放',
+  },
+  {
+    icon: '💬',
+    tag: '字幕',
+    title: '原文、翻译、罗马音一起出',
+    body: '字幕层可单独开关原文、翻译和罗马音，位置放上或下，进场动画可选淡入上滑或弹出，还能存成预设。',
+    note: '原文 / 翻译 / 罗马音 · 位置与动画',
   },
   {
     icon: '🔒',
-    tag: '安全离线',
-    title: '纯本地运行 · 音频歌词绝不上传',
-    body: '音频、工程与本地缓存全程留在你的电脑里，不经过第三方服务器中转。云端搜歌直连酷狗 / 网易云，登录凭据只存本机。零捆绑，创作成果权利完全归你。',
-    note: '酷狗 / 网易云本机登录 · 输出物版权归创作者',
+    tag: '本地运行',
+    title: '音频歌词留在本机，不上传',
+    body: '音频、工程和缓存在本地处理。云端搜歌直连酷狗和网易云，登录信息只存本机 config 目录。输出物的版权归你。',
+    note: '酷狗 / 网易云本机登录 · 输出物归创作者',
   },
 ];
 
 const steps = [
-  { num: '01', step: 'Step 1', title: '载入歌曲', desc: '本地拖入音频，或在软件内直接搜酷狗 / 网易云曲库。载入即自动分析节拍，歌词与节奏自动就位。' },
-  { num: '02', step: 'Step 2', title: '架起舞台', desc: '挑一套视觉风格或一键随机，连上 VTS 接入皮套，打好表情与镜头关键帧，智能避让自动让文字绕开角色。' },
-  { num: '03', step: 'Step 3', title: 'OBS 开播', desc: '在 OBS 来源里添加「Spout2 捕获」，选中 SHUNSAI-Live，透明或绿幕底随取随用，开麦即唱。' },
+  { num: '01', step: 'Step 1', title: '载入歌曲与歌词', desc: '拖入本地音频，或在云端音乐里搜酷狗 / 网易云。载入后自动分析节拍、出波形，跟着播放头打点对齐歌词。' },
+  { num: '02', step: 'Step 2', title: '选引擎，搭舞台', desc: '用 Folia 歌词舞台快速排版，或切到 PV 引擎叠图层、接 VTS、导入 Spout 画面、挑风格。' },
+  { num: '03', step: 'Step 3', title: '推给 OBS', desc: '在 OBS 加「Spout2 捕获」选 SHUNSAI-Live；透明底、绿幕、黑幕按场景取用。' },
 ];
 
 const outputs = [
-  { name: 'OBS 直播推流', badge: 'LIVE', desc: 'Spout 共享纹理直通，0 延迟、0 损耗，免去窗口捕获与绿幕抠像。' },
-  { name: '透明叠加', badge: 'ALPHA', desc: '渲染透明背景，直接把歌词与特效叠在任意画面上。' },
-  { name: '绿幕', badge: 'KEY', desc: '单色绿幕底，在 OBS 里加「色度键」一键抠净。' },
-  { name: '黑幕', badge: 'SCREEN', desc: '纯黑底叠层，混合模式设「滤色」即黑色变透明。' },
-  { name: '镜头运动', badge: 'CAM', desc: '全局与角色镜头独立关键帧，推拉摇移自动平滑插值。' },
-  { name: '转场', badge: 'TRANS', desc: '按播放头插入转场，段落之间自然衔接不突兀。' },
-  { name: 'VTS 角色驱动', badge: 'VTS', desc: '表情、动作、位移与染色实时写入 VTube Studio。' },
-  { name: '中 / 英 / 日界面', badge: 'i18n', desc: '内置简中、English、日本語三套语言，随系统切换。' },
+  { name: 'Spout 直推 OBS', badge: 'LIVE', desc: '共享纹理直通 OBS，不落地、不截屏。' },
+  { name: '透明底', badge: 'ALPHA', desc: '渲染透明背景，叠在任意画面上。' },
+  { name: '绿幕', badge: 'GREEN', desc: '绿幕底，OBS 加色度键抠净。' },
+  { name: '黑幕', badge: 'BLACK', desc: '黑幕底，来源混合模式设「滤色」。' },
+  { name: '导入 Spout 源', badge: 'IN', desc: '把外部程序的 Spout 画面挂成图层。' },
+  { name: '镜头与转场', badge: 'CAM', desc: '全局与角色镜头独立关键帧，段落间加转场。' },
+  { name: 'VTS 角色驱动', badge: 'VTS', desc: '表情、动作、位移、染色实时写回 VTube Studio。' },
+  { name: '中 / 英 / 日界面', badge: 'i18n', desc: '简体中文、English、日本語三套语言。' },
 ];
 
 const styles = [
@@ -95,6 +124,9 @@ const styles = [
   { en: 'gold', zh: '鎏金夜', c: '#caa14a' },
 ];
 
+const layoutModes = ['Still', 'Classic', 'Partita', 'Cadenza', 'Fume', 'Monet', 'Claddagh', 'Tilt'];
+const stageBgs = ['无背景', '常规', 'Monet', 'Sora'];
+
 const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像管','Hologram 全息','Kaleidoscope 万花筒','Kuwahara 油画','Prism 棱镜色散','VHS 磁带','Halftone 网点','Grain 颗粒','Film Halation 晕影','Motion Blur 动态模糊','Light Rays 光线','Duotone 双色','Posterize 色阶','Bokeh 散景粒子','Glass Shatter 碎玻璃','Speed Lines 速度线','Manga Panels 漫画分格','Drop Shadow 投影','Vignette 暗角','Letterbox 遮幅','Color Grade 调色'];
 ---
 
@@ -107,12 +139,12 @@ const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像�
       <div class="hero__grid">
         <div class="hero__header">
           <div class="hero__eyebrow-wrap">
-            <span class="badge">实时歌词与特效工作台</span>
-            <span class="badge badge--neutral">专为歌词 PV 与虚拟主播打造</span>
+            <span class="badge">歌词 PV · VTS 联动工作台</span>
+            <span class="badge badge--neutral">Windows 桌面应用</span>
           </div>
-          <h1>让歌词与虚拟角色，<br /><span class="grad-text">在直播间同频呼吸。</span></h1>
+          <h1>歌词、皮套、镜头，<br /><span class="grad-text">放进同一个实时舞台。</span></h1>
           <p class="hero__lede">
-            瞬彩（ShunsaiLive）把歌词动效、VTS 虚拟角色和镜头运动放进同一个实时舞台。24 套风格跟着节拍动，表情和镜头能随音乐触发，避让让歌词绕开角色，画面经 Spout 直推 OBS。全部本地运行。
+            瞬彩（ShunsaiLive）是歌词 PV 和 VTS 虚拟角色联动的实时工作台。Folia 歌词舞台负责快速排版，动态 PV 引擎负责完整合成；Spout 既能导入外部画面，也能把成品直推 OBS。24 套风格、表情与镜头联动、智能避让、超分省 GPU，都在本地跑。
           </p>
           <div class="btn-row">
             <span class="btn btn--primary btn--disabled" aria-disabled="true">敬请期待 · v3.2.8</span>
@@ -138,7 +170,7 @@ const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像�
           </div>
           <div class="preview__lyric">
             <div class="preview__line">当<span class="hl">节拍</span>落下</div>
-            <div class="preview__sub">BEAT-SYNCED · VTS LINKED</div>
+            <div class="preview__sub">FOLIA · VTS LINKED</div>
           </div>
           <div class="preview__eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <span class="preview__tag">实时预览</span>
@@ -152,9 +184,9 @@ const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像�
     <div class="wrap">
       <div class="section__head">
         <span class="section__eyebrow">Why Shunsai</span>
-        <h2 class="section__title">为什么你的直播间需要瞬彩？</h2>
+        <h2 class="section__title">为什么用瞬彩做歌词 PV</h2>
         <p class="section__desc">
-          过去想要炫酷的歌词动效与角色互动，得在 AE 里逐字打轴、再手动对齐皮套动作。瞬彩把歌词、舞台与虚拟角色放进同一条时间线，让整场演出在直播里实时发生。
+          以前做歌词动效要在 AE 里逐字打轴，再手动对皮套动作。瞬彩把歌词、角色、Spout 画面和镜头放进同一条时间线，改一处画面马上变。
         </p>
       </div>
       <div class="grid-2">
@@ -171,13 +203,34 @@ const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像�
     </div>
   </section>
 
-  <!-- 三步开播 -->
+  <!-- 两个引擎 -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__eyebrow">Two Engines</span>
+        <h2 class="section__title">两个引擎，按场合用</h2>
+        <p class="section__desc">同一个软件里有两种工作方式。日常开播用 Folia 就够，要做带角色和运镜的完整 PV 再切 PV 引擎。</p>
+      </div>
+      <div class="grid-2">
+        {engines.map((e) => (
+          <div class="card">
+            <div class="card__head"><span class="card__tag">{e.tag}</span></div>
+            <h3 class="card__title">{e.name}</h3>
+            <p class="card__body">{e.desc}</p>
+            <div class="card__footer">{e.points}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 三步 -->
   <section class="section">
     <div class="wrap">
       <div class="section__head">
         <span class="section__eyebrow">Quick Start</span>
-        <h2 class="section__title">小白三步，开播</h2>
-        <p class="section__desc">不用懂动效工程，也不用逐帧对齐。架起舞台只要三步。</p>
+        <h2 class="section__title">三步开播</h2>
+        <p class="section__desc">不用懂动效工程，架舞台就三步。</p>
       </div>
       <div class="steps">
         {steps.map((s) => (
@@ -191,13 +244,13 @@ const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像�
     </div>
   </section>
 
-  <!-- 工作台界面 -->
+  <!-- 工作台示意 -->
   <section class="section">
     <div class="wrap">
       <div class="section__head">
         <span class="section__eyebrow">Interface</span>
-        <h2 class="section__title">直观的实时舞台工作台</h2>
-        <p class="section__desc">左侧图层与舞台素材，中间实时预览与安全区，右侧属性检查器与关键帧曲线。所见即所得，改动哪里，画面立刻响应。</p>
+        <h2 class="section__title">工作台布局</h2>
+        <p class="section__desc">左栏按「歌曲与歌词 → 导入 Spout 通道 → 视觉与歌词风格」三步走，中间是合成或镜头预览，右侧切属性面板和效果库，底部是时间线。</p>
       </div>
       <div class="workspace" aria-label="瞬彩工作台界面示意">
         <div class="workspace__bar">
@@ -207,11 +260,11 @@ const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像�
         <div class="workspace__body">
           <aside class="workspace__side">
             <div class="ws-label">图层</div>
-            <div class="ws-layer is-active"><span class="ws-layer__dot"></span>歌词 · 主视觉</div>
+            <div class="ws-layer is-active"><span class="ws-layer__dot"></span>歌词 · Folia</div>
             <div class="ws-layer"><span class="ws-layer__dot" style="background:linear-gradient(120deg,#54d9ff,#7777ff)"></span>角色 · VTS</div>
-            <div class="ws-layer"><span class="ws-layer__dot" style="background:linear-gradient(120deg,#ef71e8,#7777ff)"></span>背景 · 视频</div>
+            <div class="ws-layer"><span class="ws-layer__dot" style="background:linear-gradient(120deg,#ef71e8,#7777ff)"></span>Spout 源</div>
             <div class="ws-layer"><span class="ws-layer__dot" style="background:#3ddc84"></span>特效 · Bloom</div>
-            <div class="ws-layer"><span class="ws-layer__dot" style="background:#626e91"></span>全局调色</div>
+            <div class="ws-layer"><span class="ws-layer__dot" style="background:#626e91"></span>背景</div>
           </aside>
           <div class="workspace__center">
             <div class="ws-preview">
@@ -220,13 +273,13 @@ const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像�
             </div>
           </div>
           <aside class="workspace__side workspace__side--right">
-            <div class="ws-label">检查器</div>
-            <div class="ws-param"><span>缩放</span><span class="ws-slider"></span></div>
-            <div class="ws-param"><span>旋转</span><span class="ws-param__val">12°</span></div>
+            <div class="ws-label">属性</div>
+            <div class="ws-param"><span>渲染缩放</span><span class="ws-param__val">100%</span></div>
+            <div class="ws-param"><span>超分</span><span class="ws-param__val">FSR 1.0</span></div>
             <div class="ws-param"><span>不透明度</span><span class="ws-param__val">92%</span></div>
             <div class="ws-param"><span>混合模式</span><span class="ws-param__val">Screen</span></div>
-            <div class="ws-param"><span>避让角色</span><span class="ws-param__val">开</span></div>
-            <div class="ws-param"><span>跟随镜头</span><span class="ws-param__val">是</span></div>
+            <div class="ws-param"><span>皮套避让</span><span class="ws-param__val">开</span></div>
+            <div class="ws-param"><span>镜头跟随</span><span class="ws-param__val">是</span></div>
           </aside>
         </div>
       </div>
@@ -239,7 +292,7 @@ const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像�
       <div class="section__head">
         <span class="section__eyebrow">Output</span>
         <h2 class="section__title">一套舞台，多种出画方式</h2>
-        <p class="section__desc">同一套实时舞台可以直推 OBS 直播、做透明叠加、切绿幕或黑幕合成，也能驱动虚拟角色演出，横竖屏自由切换。</p>
+        <p class="section__desc">同一套舞台能直推 OBS、做透明叠加、切绿幕或黑幕，也能导入外部 Spout 画面一起合成，还能驱动 VTS 角色。</p>
       </div>
       <div class="grid-4">
         {outputs.map((f) => (
@@ -252,13 +305,13 @@ const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像�
     </div>
   </section>
 
-  <!-- 24 套风格 -->
+  <!-- 风格 -->
   <section class="section">
     <div class="wrap">
       <div class="section__head">
         <span class="section__eyebrow">Styles</span>
-        <h2 class="section__title">24 套整体风格，覆盖冷峻到明亮</h2>
-        <p class="section__desc">整体风格决定配色、质感与动效基调。配合十类手法组（版式 / 入场 / 持续 / 出场 / 装饰 / 文字 / 背景 / 镜头 / 特效 / 转场）逐段精调。</p>
+        <h2 class="section__title">24 套风格，8 种歌词舞台排版</h2>
+        <p class="section__desc">每套风格定配色、质感和动效基调。Folia 另有 8 种排版和 4 种舞台背景；PV 引擎下再按十类手法组（版式 / 入场 / 持续 / 出场 / 装饰 / 文字 / 背景 / 镜头 / 特效 / 转场）逐段调。</p>
       </div>
       <div class="swatches">
         {styles.map((s) => (
@@ -268,17 +321,20 @@ const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像�
           </div>
         ))}
       </div>
-      <p class="section__desc" style="margin-top:1.4rem">不想逐套挑？点「一键 Omakase」把整套观感重抽一遍，满意的行先锁定，随机时自动跳过。</p>
+      <div class="chips" style="margin-top:1.6rem">
+        {layoutModes.map((m) => <span class="chip">排版 · {m}</span>)}
+        {stageBgs.map((b) => <span class="chip">背景 · {b}</span>)}
+      </div>
     </div>
   </section>
 
-  <!-- 效果栈 -->
+  <!-- 效果库 -->
   <section class="section">
     <div class="wrap">
       <div class="section__head">
         <span class="section__eyebrow">Effects</span>
-        <h2 class="section__title">内置效果栈，几十种即时可调</h2>
-        <p class="section__desc">基于 Direct2D 与 GPU 着色器的后处理效果，逐层叠加、参数实时预览，让画面质感一步到位。</p>
+        <h2 class="section__title">效果库，逐层叠加可调</h2>
+        <p class="section__desc">右侧「效果库」里的后处理效果，按层或全局加，起止时间和淡入淡出走时间线，参数实时预览。</p>
       </div>
       <div class="chips">
         {effects.map((e) => <span class="chip">{e}</span>)}
@@ -291,10 +347,10 @@ const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像�
     <div class="wrap">
       <div class="dev-box">
         <div class="dev-box__content">
-          <h3><span>⚙️ 为性能与稳定而生的渲染管线</span><span class="badge badge--neutral">进阶</span></h3>
-          <p>Direct2D 多线程工厂、画笔/渐变/几何池化、GPU 纹理池与 LRU 预算、低延迟交换链与帧泵驱动。崩溃转储、分级日志与实时性能监控随包附带，长时间直播也稳。</p>
+          <h3><span>⚙️ 渲染管线与设置</span><span class="badge badge--neutral">进阶</span></h3>
+          <p>Direct2D 多线程工厂、画笔与几何池化、GPU 纹理池加 LRU 预算、VSync 与帧率上限、25%–100% 渲染缩放、Edge / FSR 1.0 超分。启动时预热主题缓存，设置里有缓存管理和自定义字体目录。</p>
         </div>
-        <a class="btn btn--subtle" href={`${base}docs/advanced/`}>性能与高级设置 →</a>
+        <a class="btn btn--subtle" href={`${base}docs/advanced/`}>性能与设置 →</a>
       </div>
     </div>
   </section>
@@ -304,7 +360,7 @@ const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像�
     <div class="wrap">
       <div class="download-box">
         <span class="badge">新版开发中</span>
-        <h2>新版本正在赶来的路上</h2>
+        <h2>新版本还在打包</h2>
         <p>3.2.8 还在打包。GitHub 上现有的安装包跟本站写的新版本对不上，请以正式发布为准。</p>
 
         <div class="btn-row">
@@ -314,13 +370,13 @@ const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像�
         </div>
 
         <p class="download-box__note">
-          想第一时间拿到新版？先到 <a href={releases} target="_blank" rel="noopener noreferrer">GitHub Releases</a> 关注发布动态；新版本打包完成后，此处会更新为正式下载入口。
+          想第一时间拿到新版？到 <a href={releases} target="_blank" rel="noopener noreferrer">GitHub Releases</a> 关注发布动态；新版本打包完成后，这里会换成正式下载入口。
         </p>
 
         <div class="download-box__footer">
           <span>系统要求：Windows 10 / 11 64 位</span>
           <span>·</span>
-          <span>安装包由 Inno Setup 纯净打包</span>
+          <span>安装包由 Inno Setup 打包</span>
           <span>·</span>
           <span>首次运行需 .NET 10 桌面运行时</span>
         </div>
