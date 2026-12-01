@@ -32,7 +32,6 @@ const softwareApplication = {
   softwareVersion: '3.2.8',
   description,
   url: canonical,
-  downloadUrl: 'https://github.com/GaoXanSheng/SHUNSAI/releases',
   inLanguage: 'zh-Hans',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
   author: { '@type': 'Organization', name: 'SHUNSAI 瞬彩', url: 'https://github.com/GaoXanSheng/SHUNSAI' },
@@ -76,8 +75,8 @@ const nav = [
   { href: `${base}docs/getting-started/`, label: '快速上手' },
   { href: `${base}docs/spout/`, label: '推流配置' },
   { href: `${base}docs/vts/`, label: 'VTS 联动' },
-  { href: `${base}docs/features/`, label: '24 套风格', secondary: true },
-  { href: `${base}docs/`, label: '全部文档', secondary: true },
+  { href: `${base}docs/features/`, label: '风格手法' },
+  { href: `${base}docs/`, label: '全部文档' },
 ];
 const isCurrent = (href: string) => path.replace(/\/$/, '') === href.replace(/\/$/, '');
 ---
@@ -101,31 +100,66 @@ const isCurrent = (href: string) => path.replace(/\/$/, '') === href.replace(/\/
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="theme-color" content="#080a14" />
+    <meta name="theme-color" content="#f7f7f5" />
     <link rel="icon" href={`${base}favicon.ico`} sizes="any" />
     <link rel="apple-touch-icon" href={`${base}icon.png`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
     <script type="application/ld+json" is:inline set:html={structuredDataJson} />
   </head>
   <body>
     <header class="site-head">
-      <div class="wrap wrap--wide site-head__row">
-        <a class="brand" href={base} aria-label="SHUNSAI 瞬彩 首页">
-          <img class="brand__logo" src={`${base}icon.png`} width="34" height="34" alt="" />
-          <span class="brand__name">SHUNSAI <b>瞬彩</b></span>
-          <span class="brand__badge">歌词 PV · VTS 联动</span>
-        </a>
-        <button class="nav-toggle" type="button" aria-label="展开导航" aria-expanded="false" data-nav-toggle>☰</button>
-        <nav class="site-nav" data-nav>
+      <div class="wrap site-head__row">
+        <a class="brand" href={base}>SHUNSAI 瞬彩</a>
+
+        <nav class="site-nav" aria-label="主导航">
           {nav.map((item) => (
             <a
               href={item.href}
-              class={item.secondary ? 'site-nav__secondary' : undefined}
+              class="site-nav__link"
               aria-current={isCurrent(item.href) ? 'page' : undefined}
-            >{item.label}</a>
+            >
+              {item.label}
+            </a>
           ))}
-          <a href="https://github.com/GaoXanSheng/SHUNSAI" target="_blank" rel="noopener noreferrer" class="site-nav__gh">GitHub</a>
         </nav>
+
+        <div class="site-head__cta-wrap">
+          <a
+            href={`${base}#release`}
+            class="btn btn--primary btn--sm site-head__desktop-cta"
+          >
+            敬请期待
+          </a>
+          <button
+            class="nav-toggle"
+            type="button"
+            aria-label="切换导航菜单"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            data-nav-toggle
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+            </svg>
+          </button>
+        </div>
       </div>
+
+      <nav id="mobile-nav" class="mobile-drawer" data-nav aria-label="移动端导航">
+        {nav.map((item) => (
+          <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        ))}
+        <a href={`${base}#release`}>
+          敬请期待 · v3.2.8
+        </a>
+      </nav>
     </header>
 
     <main>
@@ -133,21 +167,19 @@ const isCurrent = (href: string) => path.replace(/\/$/, '') === href.replace(/\/
     </main>
 
     <footer class="site-foot">
-      <div class="wrap wrap--wide">
+      <div class="wrap">
         <div class="site-foot__row">
-          <div class="site-foot__brand">SHUNSAI 瞬彩 (ShunsaiLive) · 免费提供 · 专为歌词 PV 与虚拟主播定制</div>
+          <div class="site-foot__brand">SHUNSAI 瞬彩 · ShunsaiLive</div>
           <div class="site-foot__links">
-            <a href="https://github.com/GaoXanSheng/SHUNSAI" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <span aria-hidden="true">·</span>
-            <a href={`${base}docs/privacy/`}>隐私与许可</a>
-            <span aria-hidden="true">·</span>
+            <a href="https://github.com/GaoXanSheng/SHUNSAI" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+            <a href={`${base}docs/getting-started/`}>快速上手</a>
             <a href={`${base}docs/features/`}>功能与手法</a>
-            <span aria-hidden="true">·</span>
+            <a href={`${base}docs/privacy/`}>隐私与许可</a>
             <a href={`${base}docs/`}>全部文档</a>
           </div>
         </div>
         <p class="site-foot__legal">
-          用本工具制作的直播画面、视频与图片（输出物）版权归创作者所有；所使用的歌词、音乐与虚拟角色素材版权归各自权利人所有。部分后处理着色器算法改编自开源作品，详见「隐私与许可」中的第三方声明。
+          免费提供。用瞬彩输出的直播画面、视频和图片版权归创作者所有；使用到的歌词、伴奏与虚拟角色素材版权归各自权利人所有。部分后处理着色器改编自开源项目，清单见「隐私与许可」。
         </p>
       </div>
     </footer>
@@ -155,7 +187,6 @@ const isCurrent = (href: string) => path.replace(/\/$/, '') === href.replace(/\/
     <dialog class="lightbox" aria-label="放大查看图片"><img alt="" /></dialog>
 
     <script>
-      // 移动端导航
       const toggle = document.querySelector('[data-nav-toggle]');
       const navEl = document.querySelector('[data-nav]');
       if (toggle && navEl) {
@@ -166,25 +197,31 @@ const isCurrent = (href: string) => path.replace(/\/$/, '') === href.replace(/\/
         });
       }
 
-      // 图片灯箱
-      const dlg = document.querySelector('.lightbox');
-      const big = dlg && dlg.querySelector('img');
+      const dlg = document.querySelector('.lightbox') as HTMLDialogElement | null;
+      const big = dlg?.querySelector('img');
       if (dlg && big) {
-        for (const el of document.querySelectorAll('.prose img, .shot-frame img')) {
-          el.classList.add('zoomable');
-          el.tabIndex = 0;
-          el.setAttribute('role', 'button');
-          el.setAttribute('aria-label', `放大查看：${el.alt || '图片'}`);
-          const open = () => { big.src = el.currentSrc || el.src; big.alt = el.alt; dlg.showModal(); };
-          el.addEventListener('click', open);
-          el.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+        for (const el of document.querySelectorAll('.prose img')) {
+          const img = el as HTMLImageElement;
+          img.classList.add('zoomable');
+          img.tabIndex = 0;
+          img.setAttribute('role', 'button');
+          img.setAttribute('aria-label', `放大查看：${img.alt || '图片'}`);
+          const open = () => {
+            big.src = img.currentSrc || img.src;
+            big.alt = img.alt;
+            dlg.showModal();
+          };
+          img.addEventListener('click', open);
+          img.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              open();
+            }
           });
         }
         dlg.addEventListener('click', () => dlg.close());
       }
 
-      // 目录点条后收起
       for (const a of document.querySelectorAll('.toc__panel a')) {
         a.addEventListener('click', () => a.closest('details')?.removeAttribute('open'));
       }

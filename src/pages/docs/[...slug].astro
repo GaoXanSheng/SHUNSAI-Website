@@ -2,27 +2,68 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Toc from '../../components/Toc.astro';
+import { base } from '../../lib/base';
 
 export async function getStaticPaths() {
-  const docs = await getCollection('docs');
-  return docs.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+  return docs.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: idx > 0 ? docs[idx - 1] : null,
+      next: idx < docs.length - 1 ? docs[idx + 1] : null,
+    },
+  }));
 }
 
-const { entry } = Astro.props;
+const { entry, prev, next } = Astro.props;
 const { Content, headings } = await render(entry);
 ---
 
 <Base title={`${entry.data.title} — SHUNSAI 瞬彩`} description={entry.data.description}>
-  <section class="doc">
+  <section class="doc-page">
     <div class="wrap">
-      <div class="doc__head">
-        <h1>{entry.data.title}</h1>
-        <p>{entry.data.description}</p>
+      <div class="doc-layout">
+        <div>
+          <div class="doc-breadcrumb">
+            <a href={base}>首页</a>
+            <span aria-hidden="true">/</span>
+            <a href={`${base}docs/`}>使用说明</a>
+            <span aria-hidden="true">/</span>
+            <span>{entry.data.title}</span>
+          </div>
+
+          <div class="doc__head">
+            <h1>{entry.data.title}</h1>
+            <p>{entry.data.description}</p>
+          </div>
+
+          <article class="prose">
+            <Content />
+          </article>
+
+          {(prev || next) && (
+            <nav class="doc-nav" aria-label="文档翻页">
+              {prev ? (
+                <a class="doc-nav__link" href={`${base}docs/${prev.id}/`}>
+                  <span class="doc-nav__dir">← 上一篇</span>
+                  <span class="doc-nav__title">{prev.data.title}</span>
+                </a>
+              ) : (
+                <div></div>
+              )}
+              {next && (
+                <a class="doc-nav__link doc-nav__link--next" href={`${base}docs/${next.id}/`}>
+                  <span class="doc-nav__dir">下一篇 →</span>
+                  <span class="doc-nav__title">{next.data.title}</span>
+                </a>
+              )}
+            </nav>
+          )}
+        </div>
+
+        <Toc headings={headings} />
       </div>
-      <article class="prose">
-        <Content />
-      </article>
     </div>
   </section>
-  <Toc headings={headings} />
 </Base>

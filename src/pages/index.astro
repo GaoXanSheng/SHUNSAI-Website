@@ -1,386 +1,739 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { base } from '../lib/base';
+import heroStageImg from '../assets/images/hero_lyric_stage_1796118905613.jpg';
+import foliaImg from '../assets/images/engine_folia_preview_1796118906711.jpg';
+import pvStudioImg from '../assets/images/engine_pv_studio_1796118907145.jpg';
 
-const repo = 'https://github.com/GaoXanSheng/SHUNSAI';
-const releases = 'https://github.com/GaoXanSheng/SHUNSAI/releases';
 const guide = `${base}docs/getting-started/`;
 
-const engines = [
-  {
-    name: 'Folia 歌词舞台',
-    tag: '轻量出画',
-    desc: '面向只想把歌词排好看的场景。8 种排版模式（Still / Classic / Partita / Cadenza / Fume / Monet / Claddagh / Tilt），4 种舞台背景，选字体和字号就能播。歌单动态、延迟补偿都能单独调。',
-    points: '8 种排版 · 4 种背景 · 字体与动态强度可调',
-  },
-  {
-    name: '动态 PV 引擎',
-    tag: '完整合成',
-    desc: '要在歌词之外叠角色、视频、网页、特效和镜头运动时用这套。图层、关键帧、镜头与转场都在一条时间线上，右侧属性面板逐项调，改动实时反映到画面。',
-    points: '图层 / 关键帧 / 镜头 / 转场 / 效果库',
-  },
+const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+
+const heroSpecs = [
+  { val: '2', label: '套引擎模式', desc: 'Folia 负责纯歌词排版，动态 PV 引擎负责多图层时间线合成' },
+  { val: '24', label: '套内置风格', desc: '整套配色、质感与动效一起切换，支持随机种子重抽' },
+  { val: 'Spout2', label: '共享纹理', desc: '可导入外部 Spout 通道，也可将合成画面广播到 OBS' },
+  { val: '100%', label: '本地运行', desc: 'Direct2D 渲染加 FSR 1.0 超分，音频与工程保留在本机' },
 ];
 
-const highlights = [
+const capabilities = [
   {
-    icon: '🎚️',
-    tag: '两套引擎',
-    title: '歌词舞台和 PV 编辑，按需要切',
-    body: '想快速出一版好看的歌词，用 Folia 歌词舞台；要做带角色、特效和运镜的完整 PV，切到动态 PV 引擎，或用顶部「高级编辑」进入。一个软件覆盖从简到繁。',
-    note: 'Folia 歌词舞台 · 动态 PV 引擎',
+    num: '01',
+    title: 'VTube Studio 联动',
+    body: '通过本机 WebSocket 连接 VTS，在时间线上触发表情和动作热键，给角色打位移关键帧，按音频节拍自动染色，并让镜头跟随角色移动。',
+    note: '表情热键 · 位移关键帧 · 节拍染色 · 镜头跟随',
   },
   {
-    icon: '🎨',
-    tag: '视觉风格',
-    title: '24 套整体风格，配随机种子重抽',
-    body: '从黑白色差、绯红信号到樱花、深海、蒸汽朋克、鎏金夜，配色、质感、动效基调整套切换。不满意就换随机种子，或按十类手法组逐段改。',
-    note: '24 套风格 · 10 类手法组 · 随机种子',
-  },
-  {
-    icon: '🧩',
-    tag: 'VTS 联动',
-    title: '表情、动作、染色，跟音乐一起演',
-    body: '通过 WebSocket 连 VTube Studio：在播放头触发表情和动作热键，给角色打位移关键帧，按节拍自动染色，还能让镜头跟着角色走。',
-    note: '表情 / 动作 / 位移 / 染色 / 镜头跟随',
-  },
-  {
-    icon: '🛡️',
-    tag: '智能避让',
-    title: '读取皮套轮廓，歌词绕开脸',
-    body: '用 VTS 的 ArtMesh 和轮廓点算安全区，歌词和特效贴着角色形状绕开。安全区可选中央、左、右、上、下，间距用滑杆调；没接 VTS 时也能用固定留白。',
+    num: '02',
+    title: 'ArtMesh 轮廓避让',
+    body: '读取 VTS 模型的 ArtMesh 和外轮廓点，算出角色在画面中的边界，让歌词和装饰自动绕开。安全区支持中央、左、右、上、下五个方位，间距用滑杆调节。',
     note: 'ArtMesh 轮廓 · 五向安全区 · 间距可调',
   },
   {
-    icon: '🔀',
-    tag: 'Spout 双向',
-    title: '外部画面挂进舞台，成品直推 OBS',
-    body: '一边把 VTS、游戏或别的程序的 Spout 画面导入成图层，一边用 SHUNSAI-Live 把合成结果推给 OBS。不用窗口捕获，不截屏。',
-    note: '导入 Spout 通道 · 广播 SHUNSAI-Live',
+    num: '03',
+    title: 'Spout 导入与广播',
+    body: '外部程序（VTS、游戏或其他合成工具）的 Spout 输出可以作为图层接进舞台；最终合成画面通过 SHUNSAI-Live 通道广播给 OBS，支持透明底、绿幕和黑幕。',
+    note: '透明底 Alpha · 绿幕 · 黑幕滤色',
   },
   {
-    icon: '⚡',
-    tag: '性能',
-    title: '超分和渲染缩放，省 GPU 也清楚',
-    body: '支持边缘感知（FSR 风格）和 FSR 1.0（EASU）两种超分，渲染缩放可在 25% 到 100% 之间调，配合 VSync 和帧率上限，机器弱一点也能稳。',
-    note: 'Edge / FSR 1.0 · 25%–100% 缩放',
+    num: '04',
+    title: '渲染缩放与超分',
+    body: '舞台渲染比例支持 25% 到 100% 五档调节，配合边缘感知和 FSR 1.0（EASU）超分，以及 VSync 和帧率上限，降低显卡负载。',
+    note: 'Direct2D · Edge / FSR 1.0 · GPU 纹理池',
   },
   {
-    icon: '💬',
-    tag: '字幕',
-    title: '原文、翻译、罗马音一起出',
-    body: '字幕层可单独开关原文、翻译和罗马音，位置放上或下，进场动画可选淡入上滑或弹出，还能存成预设。',
-    note: '原文 / 翻译 / 罗马音 · 位置与动画',
+    num: '05',
+    title: '多语字幕层',
+    body: '原文、翻译、罗马音三个轨道独立开关，支持放在画面上方或下方，提供淡入上滑、弹出和无动画三种进场方式，可保存为预设。',
+    note: '原文 / 翻译 / 罗马音 · 中 / 英 / 日界面',
   },
   {
-    icon: '🔒',
-    tag: '本地运行',
-    title: '音频歌词留在本机，不上传',
-    body: '音频、工程和缓存在本地处理。云端搜歌直连酷狗和网易云，登录信息只存本机 config 目录。输出物的版权归你。',
-    note: '酷狗 / 网易云本机登录 · 输出物归创作者',
+    num: '06',
+    title: '本地文件与版权归属',
+    body: '歌曲、歌词、工程与缓存只在本地读写。云端搜歌直连酷狗与网易云接口，登录凭据存于本机 config 目录。输出画面的版权归创作者所有。',
+    note: '本地工程 · 酷狗 / 网易云搜歌 · 零上传',
   },
 ];
 
-const steps = [
-  { num: '01', step: 'Step 1', title: '载入歌曲与歌词', desc: '拖入本地音频，或在云端音乐里搜酷狗 / 网易云。载入后自动分析节拍、出波形，跟着播放头打点对齐歌词。' },
-  { num: '02', step: 'Step 2', title: '选引擎，搭舞台', desc: '用 Folia 歌词舞台快速排版，或切到 PV 引擎叠图层、接 VTS、导入 Spout 画面、挑风格。' },
-  { num: '03', step: 'Step 3', title: '推给 OBS', desc: '在 OBS 加「Spout2 捕获」选 SHUNSAI-Live；透明底、绿幕、黑幕按场景取用。' },
+const workflow = [
+  {
+    num: '01',
+    tag: '音频与歌词',
+    title: '导入歌曲和歌词',
+    desc: '选本地音频和 LRC / KRC 文件，或在云端音乐里搜酷狗、网易云。载入后自动分析节拍并画波形，缺少时间轴时可用打点同步手动对齐。',
+  },
+  {
+    num: '02',
+    tag: '排布舞台',
+    title: '选择模式与风格',
+    desc: '纯歌词画面用 Folia 选排版和字体；需要叠图层、接 VTS、做运镜或加滤镜，切到动态 PV 引擎在时间线上编排。',
+  },
+  {
+    num: '03',
+    tag: '推流输出',
+    title: '在 OBS 中接入',
+    desc: '在 OBS 添加「Spout2 捕获」并选中 SHUNSAI-Live，按场景需要选透明底、绿幕或黑幕即可出画。',
+  },
 ];
 
-const outputs = [
-  { name: 'Spout 直推 OBS', badge: 'LIVE', desc: '共享纹理直通 OBS，不落地、不截屏。' },
-  { name: '透明底', badge: 'ALPHA', desc: '渲染透明背景，叠在任意画面上。' },
-  { name: '绿幕', badge: 'GREEN', desc: '绿幕底，OBS 加色度键抠净。' },
-  { name: '黑幕', badge: 'BLACK', desc: '黑幕底，来源混合模式设「滤色」。' },
-  { name: '导入 Spout 源', badge: 'IN', desc: '把外部程序的 Spout 画面挂成图层。' },
-  { name: '镜头与转场', badge: 'CAM', desc: '全局与角色镜头独立关键帧，段落间加转场。' },
-  { name: 'VTS 角色驱动', badge: 'VTS', desc: '表情、动作、位移、染色实时写回 VTube Studio。' },
-  { name: '中 / 英 / 日界面', badge: 'i18n', desc: '简体中文、English、日本語三套语言。' },
+interface StyleDef {
+  en: string;
+  zh: string;
+  bg: string;
+  fg: string;
+  accent: string;
+  light: boolean;
+  cat: 'minimal' | 'contrast' | 'mood';
+}
+
+const styles: StyleDef[] = [
+  { en: 'sumi', zh: '墨与朱', bg: '#151515', fg: '#f4f2ec', accent: '#d62828', light: false, cat: 'minimal' },
+  { en: 'paper', zh: '纸墨', bg: '#ece9e3', fg: '#171717', accent: '#c92a2a', light: true, cat: 'minimal' },
+  { en: 'noir', zh: '黑白色差', bg: '#101012', fg: '#ffffff', accent: '#e5e5e5', light: false, cat: 'minimal' },
+  { en: 'crimson', zh: '绯红信号', bg: '#260b0f', fg: '#fceeee', accent: '#ff3b4e', light: false, cat: 'contrast' },
+  { en: 'blueprint', zh: '蓝图', bg: '#143b78', fg: '#eef5ff', accent: '#7cc4ff', light: false, cat: 'contrast' },
+  { en: 'caution', zh: '警示', bg: '#181814', fg: '#f6f6ef', accent: '#f2c200', light: false, cat: 'contrast' },
+  { en: 'sakura', zh: '樱花', bg: '#f7e7ee', fg: '#2b1922', accent: '#d65a8d', light: true, cat: 'mood' },
+  { en: 'gold', zh: '鎏金夜', bg: '#14120e', fg: '#f7efe0', accent: '#d8ab4c', light: false, cat: 'mood' },
+  { en: 'magenta', zh: '洋红波普', bg: '#1c0f18', fg: '#fff2f9', accent: '#f02888', light: false, cat: 'contrast' },
+  { en: 'hud', zh: '暗色 HUD', bg: '#161a20', fg: '#e5ebf2', accent: '#4db8ff', light: false, cat: 'contrast' },
+  { en: 'mint', zh: '薄荷终端', bg: '#0c2926', fg: '#e2f7f4', accent: '#48e0c2', light: false, cat: 'contrast' },
+  { en: 'specimen', zh: '标本', bg: '#24201c', fg: '#ede6dc', accent: '#d19a66', light: false, cat: 'minimal' },
+  { en: 'transit', zh: '交通标识', bg: '#2d3115', fg: '#f3f5e4', accent: '#d8e03a', light: false, cat: 'contrast' },
+  { en: 'rouge', zh: '胭脂渐变', bg: '#30141a', fg: '#fcecef', accent: '#e85d75', light: false, cat: 'mood' },
+  { en: 'mono', zh: '单色 RGB', bg: '#1e1f22', fg: '#f2f2f2', accent: '#a8aeb8', light: false, cat: 'minimal' },
+  { en: 'ocean', zh: '深海', bg: '#0b2538', fg: '#e6f3fc', accent: '#53b7e8', light: false, cat: 'mood' },
+  { en: 'sunset', zh: '晚霞渐变', bg: '#2e1a16', fg: '#fff1eb', accent: '#f58f62', light: false, cat: 'mood' },
+  { en: 'forest', zh: '森林手账', bg: '#212e21', fg: '#ebf2e8', accent: '#8fc083', light: false, cat: 'mood' },
+  { en: 'vapor', zh: '蒸汽波', bg: '#1c172b', fg: '#f1ebff', accent: '#c09bff', light: false, cat: 'mood' },
+  { en: 'newsprint', zh: '报纸', bg: '#ded9ce', fg: '#1b1a18', accent: '#9e2a2b', light: true, cat: 'minimal' },
+  { en: 'synth80', zh: '合成器 80s', bg: '#211026', fg: '#fbeeff', accent: '#e84393', light: false, cat: 'contrast' },
+  { en: 'kraft', zh: '牛皮纸', bg: '#cbb18f', fg: '#1f1912', accent: '#7c2d12', light: true, cat: 'minimal' },
+  { en: 'candy', zh: '糖果', bg: '#e8f7f3', fg: '#162c28', accent: '#12947f', light: true, cat: 'mood' },
+  { en: 'acid', zh: '酸性', bg: '#11140d', fg: '#f2f7ea', accent: '#a6ff00', light: false, cat: 'contrast' },
 ];
 
-const styles = [
-  { en: 'noir', zh: '黑白色差', c: '#111111' },
-  { en: 'crimson', zh: '绯红信号', c: '#8e1b28' },
-  { en: 'caution', zh: '警示', c: '#e8b800' },
-  { en: 'magenta', zh: '洋红波普', c: '#e6007a' },
-  { en: 'paper', zh: '纸墨', c: '#ece9e3' },
-  { en: 'hud', zh: '暗色 HUD', c: '#1c2026' },
-  { en: 'mint', zh: '薄荷终端', c: '#0b3d38' },
-  { en: 'specimen', zh: '标本', c: '#2a2622' },
-  { en: 'transit', zh: '交通标识', c: '#6b6a1f' },
-  { en: 'blueprint', zh: '蓝图', c: '#1d5fbf' },
-  { en: 'rouge', zh: '胭脂渐变', c: '#d6455a' },
-  { en: 'mono', zh: '单色 RGB', c: '#7a7a7a' },
-  { en: 'sakura', zh: '樱花', c: '#f3b8cf' },
-  { en: 'ocean', zh: '深海', c: '#0d3b57' },
-  { en: 'sunset', zh: '晚霞渐变', c: '#f08a5d' },
-  { en: 'forest', zh: '森林手账', c: '#4e6b4a' },
-  { en: 'vapor', zh: '蒸汽波', c: '#c3a6ff' },
-  { en: 'newsprint', zh: '报纸', c: '#b9b3a6' },
-  { en: 'synth80', zh: '合成器 80s', c: '#c4177e' },
-  { en: 'kraft', zh: '牛皮纸', c: '#b78a55' },
-  { en: 'candy', zh: '糖果', c: '#7fe0c8' },
-  { en: 'acid', zh: '酸性', c: '#a6ff00' },
-  { en: 'sumi', zh: '墨与朱', c: '#1a1a1a' },
-  { en: 'gold', zh: '鎏金夜', c: '#caa14a' },
+const quickStyles = styles.slice(0, 8);
+
+interface EffectDef {
+  zh: string;
+  en: string;
+  cat: 'light' | 'film' | 'motion' | 'stylize';
+}
+
+const effects: EffectDef[] = [
+  { zh: '泛光', en: 'Bloom', cat: 'light' },
+  { zh: '光线', en: 'Light Rays', cat: 'light' },
+  { zh: '散景粒子', en: 'Bokeh', cat: 'light' },
+  { zh: '棱镜色散', en: 'Prism', cat: 'light' },
+  { zh: '调色', en: 'Color Grade', cat: 'light' },
+  { zh: '双色映射', en: 'Duotone', cat: 'light' },
+  { zh: '胶片晕影', en: 'Film Halation', cat: 'film' },
+  { zh: '暗角', en: 'Vignette', cat: 'film' },
+  { zh: '胶片颗粒', en: 'Grain', cat: 'film' },
+  { zh: '电影遮幅', en: 'Letterbox', cat: 'film' },
+  { zh: '显像管', en: 'CRT', cat: 'film' },
+  { zh: '磁带失真', en: 'VHS', cat: 'film' },
+  { zh: '故障错位', en: 'Glitch', cat: 'motion' },
+  { zh: '色差分离', en: 'Chromatic', cat: 'motion' },
+  { zh: '动态模糊', en: 'Motion Blur', cat: 'motion' },
+  { zh: '速度线', en: 'Speed Lines', cat: 'motion' },
+  { zh: '碎玻璃', en: 'Glass Shatter', cat: 'motion' },
+  { zh: '全息扫描', en: 'Hologram', cat: 'motion' },
+  { zh: '油画笔触', en: 'Kuwahara', cat: 'stylize' },
+  { zh: '万花筒', en: 'Kaleidoscope', cat: 'stylize' },
+  { zh: '半调网点', en: 'Halftone', cat: 'stylize' },
+  { zh: '漫画分格', en: 'Manga Panels', cat: 'stylize' },
+  { zh: '色阶分层', en: 'Posterize', cat: 'stylize' },
+  { zh: '立体投影', en: 'Drop Shadow', cat: 'stylize' },
 ];
-
-const layoutModes = ['Still', 'Classic', 'Partita', 'Cadenza', 'Fume', 'Monet', 'Claddagh', 'Tilt'];
-const stageBgs = ['无背景', '常规', 'Monet', 'Sora'];
-
-const effects = ['Bloom 泛光','Glitch 故障','Chromatic 色差','CRT 显像管','Hologram 全息','Kaleidoscope 万花筒','Kuwahara 油画','Prism 棱镜色散','VHS 磁带','Halftone 网点','Grain 颗粒','Film Halation 晕影','Motion Blur 动态模糊','Light Rays 光线','Duotone 双色','Posterize 色阶','Bokeh 散景粒子','Glass Shatter 碎玻璃','Speed Lines 速度线','Manga Panels 漫画分格','Drop Shadow 投影','Vignette 暗角','Letterbox 遮幅','Color Grade 调色'];
 ---
 
 <Base>
-  <!-- 首屏 -->
+  <!-- 1. Hero -->
   <section class="hero">
-    <img class="hero__bg" src={`${base}hero-bg.svg`} alt="" aria-hidden="true" />
-    <div class="hero__scrim" aria-hidden="true"></div>
-    <div class="wrap wrap--wide hero__inner">
-      <div class="hero__grid">
-        <div class="hero__header">
-          <div class="hero__eyebrow-wrap">
-            <span class="badge">歌词 PV · VTS 联动工作台</span>
-            <span class="badge badge--neutral">Windows 桌面应用</span>
+    <div class="wrap">
+      <div class="hero__split">
+        <div class="hero__copy">
+          <div>
+            <div class="meta-line">
+              <span class="meta-line__strong">Windows 10 / 11 x64</span>
+              <span aria-hidden="true">·</span>
+              <span>Direct2D 本地渲染</span>
+              <span aria-hidden="true">·</span>
+              <span>v3.2.8 敬请期待</span>
+            </div>
+
+            <h1 class="hero__title">歌词、皮套与镜头，<br />同一套实时舞台。</h1>
+
+            <p class="hero__lede">
+              瞬彩（ShunsaiLive）是 Windows 下的实时歌词 PV 与 VTube Studio 联动工具。包含 Folia 歌词舞台和动态 PV 引擎两套模式，支持 24 套风格、ArtMesh 皮套避让、FSR 1.0 超分与 Spout2 双向通道。
+            </p>
+
+            <div class="hero__actions">
+              <a class="btn btn--primary" href={guide}>快速上手</a>
+              <a class="btn" href="#workbench">舞台预览</a>
+              <a class="btn btn--ghost" href="#release">敬请期待 · v3.2.8 →</a>
+            </div>
           </div>
-          <h1>歌词、皮套、镜头，<br /><span class="grad-text">放进同一个实时舞台。</span></h1>
-          <p class="hero__lede">
-            瞬彩（ShunsaiLive）是歌词 PV 和 VTS 虚拟角色联动的实时工作台。Folia 歌词舞台负责快速排版，动态 PV 引擎负责完整合成；Spout 既能导入外部画面，也能把成品直推 OBS。24 套风格、表情与镜头联动、智能避让、超分省 GPU，都在本地跑。
+
+          <div class="hero__footnote">
+            <span>Folia 8 种排版 · 4 种背景</span>
+            <span aria-hidden="true">/</span>
+            <span>PV 10 类动效手法组</span>
+            <span aria-hidden="true">/</span>
+            <span>简中 · English · 日本語</span>
+          </div>
+        </div>
+
+        <div class="hero__media">
+          <img
+            class="hero__img"
+            src={heroStageImg.src}
+            alt="SHUNSAI 瞬彩舞台构图示意"
+            referrerpolicy="no-referrer"
+            loading="eager"
+          />
+          <div class="hero__media-scrim" aria-hidden="true"></div>
+          <div class="hero__media-caption">
+            <div>
+              <div class="hero__media-title">Folia 歌词舞台 & 动态 PV 引擎</div>
+              <div class="hero__media-sub">Direct2D · Spout2 Bidirectional · VTS WebSocket</div>
+            </div>
+            <div class="hero__media-code">1920×1080 · 60fps</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec-strip">
+        {heroSpecs.map((item) => (
+          <div class="spec-cell">
+            <div class="spec-cell__val">{item.val}</div>
+            <div class="spec-cell__label">{item.label}</div>
+            <p class="spec-cell__desc">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Interactive Workbench Preview -->
+  <section id="workbench" class="section section--white">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-head__left">
+          <span class="section-kicker">01 · 舞台预览</span>
+          <h2 class="section-title">在线试切舞台参数</h2>
+          <p class="section-desc">
+            演示常用开关的效果：引擎模式、OBS 背景叠法、Folia 排版、皮套避让与 24 套风格配色。
           </p>
-          <div class="btn-row">
-            <span class="btn btn--primary btn--disabled" aria-disabled="true">敬请期待 · v3.2.8</span>
-            <a class="btn" href={guide}>3 分钟上手指南</a>
-            <a class="btn btn--subtle" href={releases} target="_blank" rel="noopener noreferrer">查看历史版本</a>
-            <div class="btn-row__group">
-              <a class="btn btn--subtle" href={`${base}docs/spout/`}>OBS 配置</a>
-              <a class="btn btn--subtle" href={`${base}docs/vts/`}>VTS 联动</a>
+        </div>
+        <a class="btn btn--sm" href={`${base}docs/vts/`}>VTS 联动说明</a>
+      </div>
+
+      <div class="workbench" data-workbench>
+        <div class="workbench__toolbar">
+          <div class="seg-group" role="group" aria-label="引擎模式切换">
+            <button type="button" class="seg-btn" data-engine-btn="folia" aria-pressed="true">Folia 歌词舞台</button>
+            <button type="button" class="seg-btn" data-engine-btn="pv" aria-pressed="false">动态 PV 引擎</button>
+          </div>
+
+          <div class="seg-group" role="group" aria-label="OBS 输出背景">
+            <button type="button" class="seg-btn" data-output-btn="stage" aria-pressed="true">常规舞台</button>
+            <button type="button" class="seg-btn" data-output-btn="alpha" aria-pressed="false">透明底 Alpha</button>
+            <button type="button" class="seg-btn" data-output-btn="green" aria-pressed="false">绿幕</button>
+            <button type="button" class="seg-btn" data-output-btn="black" aria-pressed="false">黑幕</button>
+          </div>
+        </div>
+
+        <div class="workbench__grid">
+          <div class="stage-pane">
+            <div
+              class="stage-viewport"
+              data-stage
+              data-engine="folia"
+              data-output="stage"
+              data-layout="classic"
+              data-avoid="true"
+              data-light-stage="false"
+              style="background-color:#151515;color:#f4f2ec;--stage-accent:#d62828;"
+            >
+              <div class="stage-grid-bg" aria-hidden="true"></div>
+              <div class="stage-guides" aria-hidden="true"></div>
+
+              <div class="stage-hud">
+                <span data-hud-engine>ENGINE · FOLIA STAGE</span>
+                <span data-hud-style>STYLE · sumi (墨与朱)</span>
+              </div>
+
+              <div class="stage-lyric" data-lyric-block>
+                <div class="stage-lyric__main" data-lyric-main>
+                  雨停之后<span class="stage-lyric__hl">街灯</span>还没熄灭
+                </div>
+                <div class="stage-lyric__sub" data-lyric-sub>Streetlights stay lit after the rain stops</div>
+                <div class="stage-lyric__romaji" data-lyric-romaji>AMEAGARI NO MACHI NO AKARI WA MADA KIENAI</div>
+              </div>
+
+              <div class="stage-avatar" aria-hidden="true">
+                <div class="stage-avatar__box">
+                  <span class="stage-avatar__label">VTS ArtMesh 避让区</span>
+                  <svg width="88" height="120" viewBox="0 0 88 120" fill="none" opacity="0.55">
+                    <circle cx="44" cy="34" r="18" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M16 116C18 82 28 64 44 64C60 64 70 82 72 116" stroke="currentColor" stroke-width="1.5" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-bar">
+              <div class="timeline-cues" role="group" aria-label="时间线歌词点位">
+                <button type="button" class="cue-btn" data-cue-btn="0" aria-pressed="true">00:18.40 · 主歌</button>
+                <button type="button" class="cue-btn" data-cue-btn="1" aria-pressed="false">00:42.15 · 副歌</button>
+                <button type="button" class="cue-btn" data-cue-btn="2" aria-pressed="false">01:09.80 · 尾段</button>
+              </div>
+              <div class="timeline-meta" data-hud-output>SPOUT2 · SHUNSAI-Live · 常规舞台</div>
             </div>
           </div>
-          <div class="hero__meta">
-            <span class="hero__meta-item"><span class="hero__meta-dot"></span>Windows 10 / 11 · x64</span>
-            <span class="hero__meta-item">Direct2D 实时渲染</span>
-            <span class="hero__meta-item">新版开发中 · 敬请期待</span>
-          </div>
-        </div>
 
-        <div class="preview" aria-hidden="true">
-          <div class="preview__stage"></div>
-          <div class="preview__bar">
-            <span class="preview__dot"></span><span class="preview__dot"></span><span class="preview__dot"></span>
-            <span class="preview__tab">SHUNSAI · Live Stage</span>
-          </div>
-          <div class="preview__lyric">
-            <div class="preview__line">当<span class="hl">节拍</span>落下</div>
-            <div class="preview__sub">FOLIA · VTS LINKED</div>
-          </div>
-          <div class="preview__eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <span class="preview__tag">实时预览</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 为什么 -->
-  <section class="section">
-    <div class="wrap">
-      <div class="section__head">
-        <span class="section__eyebrow">Why Shunsai</span>
-        <h2 class="section__title">为什么用瞬彩做歌词 PV</h2>
-        <p class="section__desc">
-          以前做歌词动效要在 AE 里逐字打轴，再手动对皮套动作。瞬彩把歌词、角色、Spout 画面和镜头放进同一条时间线，改一处画面马上变。
-        </p>
-      </div>
-      <div class="grid-2">
-        {highlights.map((item) => (
-          <div class="card">
-            <div class="card__icon">{item.icon}</div>
-            <div class="card__head"><span class="card__tag">{item.tag}</span></div>
-            <h3 class="card__title">{item.title}</h3>
-            <p class="card__body">{item.body}</p>
-            <div class="card__footer">{item.note}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 两个引擎 -->
-  <section class="section">
-    <div class="wrap">
-      <div class="section__head">
-        <span class="section__eyebrow">Two Engines</span>
-        <h2 class="section__title">两个引擎，按场合用</h2>
-        <p class="section__desc">同一个软件里有两种工作方式。日常开播用 Folia 就够，要做带角色和运镜的完整 PV 再切 PV 引擎。</p>
-      </div>
-      <div class="grid-2">
-        {engines.map((e) => (
-          <div class="card">
-            <div class="card__head"><span class="card__tag">{e.tag}</span></div>
-            <h3 class="card__title">{e.name}</h3>
-            <p class="card__body">{e.desc}</p>
-            <div class="card__footer">{e.points}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 三步 -->
-  <section class="section">
-    <div class="wrap">
-      <div class="section__head">
-        <span class="section__eyebrow">Quick Start</span>
-        <h2 class="section__title">三步开播</h2>
-        <p class="section__desc">不用懂动效工程，架舞台就三步。</p>
-      </div>
-      <div class="steps">
-        {steps.map((s) => (
-          <div class="step-card">
-            <div class="step-card__num">{s.num}<span class="step-card__num-label">{s.step}</span></div>
-            <h3 class="step-card__title">{s.title}</h3>
-            <p class="step-card__desc">{s.desc}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 工作台示意 -->
-  <section class="section">
-    <div class="wrap">
-      <div class="section__head">
-        <span class="section__eyebrow">Interface</span>
-        <h2 class="section__title">工作台布局</h2>
-        <p class="section__desc">左栏按「歌曲与歌词 → 导入 Spout 通道 → 视觉与歌词风格」三步走，中间是合成或镜头预览，右侧切属性面板和效果库，底部是时间线。</p>
-      </div>
-      <div class="workspace" aria-label="瞬彩工作台界面示意">
-        <div class="workspace__bar">
-          <span class="workspace__dot"></span><span class="workspace__dot"></span><span class="workspace__dot"></span>
-          <span class="workspace__title">SHUNSAI 瞬彩 · PV 工作台</span>
-        </div>
-        <div class="workspace__body">
-          <aside class="workspace__side">
-            <div class="ws-label">图层</div>
-            <div class="ws-layer is-active"><span class="ws-layer__dot"></span>歌词 · Folia</div>
-            <div class="ws-layer"><span class="ws-layer__dot" style="background:linear-gradient(120deg,#54d9ff,#7777ff)"></span>角色 · VTS</div>
-            <div class="ws-layer"><span class="ws-layer__dot" style="background:linear-gradient(120deg,#ef71e8,#7777ff)"></span>Spout 源</div>
-            <div class="ws-layer"><span class="ws-layer__dot" style="background:#3ddc84"></span>特效 · Bloom</div>
-            <div class="ws-layer"><span class="ws-layer__dot" style="background:#626e91"></span>背景</div>
-          </aside>
-          <div class="workspace__center">
-            <div class="ws-preview">
-              <div class="ws-preview__safe"></div>
-              <div class="ws-preview__text">从<span class="hl">此刻</span>开始发光</div>
+          <aside class="inspector-pane" aria-label="舞台属性面板">
+            <div>
+              <div class="inspector-group__label">
+                <span>Folia 排版模式</span>
+                <span class="inspector-group__val" data-val-layout>Classic</span>
+              </div>
+              <div class="inspector-grid">
+                <button type="button" class="ctrl-btn" data-layout-btn="classic" aria-pressed="true">Classic</button>
+                <button type="button" class="ctrl-btn" data-layout-btn="partita" aria-pressed="false">Partita</button>
+                <button type="button" class="ctrl-btn" data-layout-btn="cadenza" aria-pressed="false">Cadenza</button>
+                <button type="button" class="ctrl-btn" data-layout-btn="tilt" aria-pressed="false">Tilt</button>
+              </div>
             </div>
-          </div>
-          <aside class="workspace__side workspace__side--right">
-            <div class="ws-label">属性</div>
-            <div class="ws-param"><span>渲染缩放</span><span class="ws-param__val">100%</span></div>
-            <div class="ws-param"><span>超分</span><span class="ws-param__val">FSR 1.0</span></div>
-            <div class="ws-param"><span>不透明度</span><span class="ws-param__val">92%</span></div>
-            <div class="ws-param"><span>混合模式</span><span class="ws-param__val">Screen</span></div>
-            <div class="ws-param"><span>皮套避让</span><span class="ws-param__val">开</span></div>
-            <div class="ws-param"><span>镜头跟随</span><span class="ws-param__val">是</span></div>
+
+            <div>
+              <div class="inspector-group__label">
+                <span>皮套轮廓避让</span>
+                <span class="inspector-group__val" data-val-avoid>VTS ArtMesh</span>
+              </div>
+              <button type="button" class="toggle-row" data-avoid-toggle aria-pressed="true">
+                <span class="toggle-row__title">歌词绕开皮套区域</span>
+                <span class="toggle-row__state" data-avoid-state>ON</span>
+              </button>
+            </div>
+
+            <div>
+              <div class="inspector-group__label">
+                <span>常用风格</span>
+                <span class="inspector-group__val" data-val-style>sumi</span>
+              </div>
+              <div class="quick-swatches">
+                {quickStyles.map((s, idx) => (
+                  <button
+                    type="button"
+                    class="mini-swatch"
+                    data-style-pick={s.en}
+                    data-style-zh={s.zh}
+                    data-style-bg={s.bg}
+                    data-style-fg={s.fg}
+                    data-style-accent={s.accent}
+                    data-style-light={String(s.light)}
+                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                  >
+                    <span class="mini-swatch__color" style={`background:${s.bg};border-color:${s.accent}`}></span>
+                    <span class="mini-swatch__name">{s.zh}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div class="inspector-specs">
+              <div class="inspector-spec-row">
+                <span>渲染缩放 / 超分</span>
+                <strong>75% · FSR 1.0</strong>
+              </div>
+              <div class="inspector-spec-row">
+                <span>Spout 通道名</span>
+                <strong>SHUNSAI-Live</strong>
+              </div>
+              <div class="inspector-spec-row">
+                <span>安全区位置</span>
+                <strong data-val-safe>左侧留白</strong>
+              </div>
+            </div>
           </aside>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 输出方式 -->
+  <!-- 3. Engines & Core Capabilities -->
   <section class="section">
     <div class="wrap">
-      <div class="section__head">
-        <span class="section__eyebrow">Output</span>
-        <h2 class="section__title">一套舞台，多种出画方式</h2>
-        <p class="section__desc">同一套舞台能直推 OBS、做透明叠加、切绿幕或黑幕，也能导入外部 Spout 画面一起合成，还能驱动 VTS 角色。</p>
+      <div class="section-head">
+        <div class="section-head__left">
+          <span class="section-kicker">02 · 引擎与功能</span>
+          <h2 class="section-title">Folia 歌词舞台和动态 PV 引擎</h2>
+          <p class="section-desc">
+            两套模式共用同一份工程文件，顶部工具栏点「高级编辑」即可切换。
+          </p>
+        </div>
       </div>
-      <div class="grid-4">
-        {outputs.map((f) => (
-          <div class="format-card">
-            <div class="format-card__name"><span>{f.name}</span><span class="format-card__badge">{f.badge}</span></div>
-            <p class="format-card__desc">{f.desc}</p>
+
+      <div class="engines-grid">
+        <article class="engine-plate">
+          <div class="engine-plate__media">
+            <img
+              src={foliaImg.src}
+              alt="Folia 歌词舞台示意"
+              referrerpolicy="no-referrer"
+              loading="lazy"
+            />
+          </div>
+          <div class="engine-plate__body">
+            <span class="engine-plate__num">Engine 01</span>
+            <h3 class="engine-plate__title">Folia 歌词舞台</h3>
+            <p class="engine-plate__desc">
+              面向纯歌词画面，提供 Still、Classic、Partita、Cadenza、Fume、Monet、Claddagh、Tilt 八种排版和四种舞台背景，支持单独调字体、字号、歌单动态与音频延迟补偿。
+            </p>
+            <div class="engine-plate__meta">
+              8 种排版 · 4 种背景 · 延迟补偿
+            </div>
+          </div>
+        </article>
+
+        <article class="engine-plate">
+          <div class="engine-plate__media">
+            <img
+              src={pvStudioImg.src}
+              alt="动态 PV 引擎示意"
+              referrerpolicy="no-referrer"
+              loading="lazy"
+            />
+          </div>
+          <div class="engine-plate__body">
+            <span class="engine-plate__num">Engine 02</span>
+            <h3 class="engine-plate__title">动态 PV 引擎</h3>
+            <p class="engine-plate__desc">
+              在歌词之外叠加 VTS 角色、视频、网页、外部 Spout 源和后处理滤镜。图层、关键帧、全局与角色镜头、段落转场集中在底部时间线上，参数在右侧面板实时修改。
+            </p>
+            <div class="engine-plate__meta">
+              图层时间线 · 双镜头轨道 · 10 类手法组
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="cap-grid">
+        {capabilities.map((cap) => (
+          <article class="cap-item">
+            <span class="cap-item__num">{cap.num}</span>
+            <h3 class="cap-item__title">{cap.title}</h3>
+            <p class="cap-item__body">{cap.body}</p>
+            <div class="cap-item__note">{cap.note}</div>
+          </article>
+        ))}
+      </div>
+
+      <div class="workflow-rail">
+        {workflow.map((step) => (
+          <div class="workflow-step">
+            <div class="workflow-step__head">
+              <span class="workflow-step__num">{step.num}</span>
+              <span class="workflow-step__tag">{step.tag}</span>
+            </div>
+            <h3 class="workflow-step__title">{step.title}</h3>
+            <p class="workflow-step__desc">{step.desc}</p>
           </div>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- 风格 -->
-  <section class="section">
+  <!-- 4. Filterable 24 Styles & 24 Effects -->
+  <section class="section section--white">
     <div class="wrap">
-      <div class="section__head">
-        <span class="section__eyebrow">Styles</span>
-        <h2 class="section__title">24 套风格，8 种歌词舞台排版</h2>
-        <p class="section__desc">每套风格定配色、质感和动效基调。Folia 另有 8 种排版和 4 种舞台背景；PV 引擎下再按十类手法组（版式 / 入场 / 持续 / 出场 / 装饰 / 文字 / 背景 / 镜头 / 特效 / 转场）逐段调。</p>
+      <div class="section-head">
+        <div class="section-head__left">
+          <span class="section-kicker">03 · 风格与效果库</span>
+          <h2 class="section-title">24 套风格</h2>
+          <p class="section-desc">
+            点击任意色块可回到上方监视器预览配色。在 PV 引擎里支持随机种子重抽，也可以按十类手法组逐段修改。
+          </p>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="风格分类筛选">
+          <button type="button" class="filter-tab" data-style-filter="all" aria-pressed="true">全部 24 套</button>
+          <button type="button" class="filter-tab" data-style-filter="minimal" aria-pressed="false">纸墨素色</button>
+          <button type="button" class="filter-tab" data-style-filter="contrast" aria-pressed="false">强对比</button>
+          <button type="button" class="filter-tab" data-style-filter="mood" aria-pressed="false">氛围渐变</button>
+        </div>
       </div>
-      <div class="swatches">
-        {styles.map((s) => (
-          <div class="swatch">
-            <span class="swatch__chip" style={`background:${s.c}`}></span>
-            <div class="swatch__meta"><span class="swatch__zh">{s.zh}</span><span class="swatch__en">{s.en}</span></div>
-          </div>
+
+      <div class="swatches-grid" data-styles-grid>
+        {styles.map((s, idx) => (
+          <button
+            type="button"
+            class="swatch-card"
+            data-style-cat={s.cat}
+            data-style-apply={s.en}
+            data-style-zh={s.zh}
+            data-style-bg={s.bg}
+            data-style-fg={s.fg}
+            data-style-accent={s.accent}
+            data-style-light={String(s.light)}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            <span class="swatch-card__chip" style={`background:${s.bg};box-shadow:inset -6px 0 0 ${s.accent};`}></span>
+            <span class="swatch-card__meta">
+              <span class="swatch-card__zh">{s.zh}</span>
+              <span class="swatch-card__en">{s.en}</span>
+            </span>
+          </button>
         ))}
       </div>
-      <div class="chips" style="margin-top:1.6rem">
-        {layoutModes.map((m) => <span class="chip">排版 · {m}</span>)}
-        {stageBgs.map((b) => <span class="chip">背景 · {b}</span>)}
-      </div>
-    </div>
-  </section>
 
-  <!-- 效果库 -->
-  <section class="section">
-    <div class="wrap">
-      <div class="section__head">
-        <span class="section__eyebrow">Effects</span>
-        <h2 class="section__title">效果库，逐层叠加可调</h2>
-        <p class="section__desc">右侧「效果库」里的后处理效果，按层或全局加，起止时间和淡入淡出走时间线，参数实时预览。</p>
-      </div>
-      <div class="chips">
-        {effects.map((e) => <span class="chip">{e}</span>)}
-      </div>
-    </div>
-  </section>
+      <div class="effects-block">
+        <div class="section-head">
+          <div class="section-head__left">
+            <h3 class="section-title" style="font-size:clamp(1.35rem,2.4vw,1.8rem);">24 项后处理效果</h3>
+            <p class="section-desc">
+              支持挂在单个图层或全局画面上，起止时间与淡入淡出随时间线运行。
+            </p>
+          </div>
 
-  <!-- 进阶 -->
-  <section class="section">
-    <div class="wrap">
-      <div class="dev-box">
-        <div class="dev-box__content">
-          <h3><span>⚙️ 渲染管线与设置</span><span class="badge badge--neutral">进阶</span></h3>
-          <p>Direct2D 多线程工厂、画笔与几何池化、GPU 纹理池加 LRU 预算、VSync 与帧率上限、25%–100% 渲染缩放、Edge / FSR 1.0 超分。启动时预热主题缓存，设置里有缓存管理和自定义字体目录。</p>
-        </div>
-        <a class="btn btn--subtle" href={`${base}docs/advanced/`}>性能与设置 →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 下载（敬请期待） -->
-  <section class="section">
-    <div class="wrap">
-      <div class="download-box">
-        <span class="badge">新版开发中</span>
-        <h2>新版本还在打包</h2>
-        <p>3.2.8 还在打包。GitHub 上现有的安装包跟本站写的新版本对不上，请以正式发布为准。</p>
-
-        <div class="btn-row">
-          <span class="btn btn--primary btn--disabled" aria-disabled="true">敬请期待 · v3.2.8</span>
-          <a class="btn" href={releases} target="_blank" rel="noopener noreferrer">查看历史版本</a>
-          <a class="btn btn--subtle" href={guide}>查看上手指南</a>
+          <div class="filter-bar" role="group" aria-label="效果分类筛选">
+            <button type="button" class="filter-tab" data-fx-filter="all" aria-pressed="true">全部 24 项</button>
+            <button type="button" class="filter-tab" data-fx-filter="light" aria-pressed="false">光影调色</button>
+            <button type="button" class="filter-tab" data-fx-filter="film" aria-pressed="false">胶片复古</button>
+            <button type="button" class="filter-tab" data-fx-filter="motion" aria-pressed="false">故障动效</button>
+            <button type="button" class="filter-tab" data-fx-filter="stylize" aria-pressed="false">画面风格化</button>
+          </div>
         </div>
 
-        <p class="download-box__note">
-          想第一时间拿到新版？到 <a href={releases} target="_blank" rel="noopener noreferrer">GitHub Releases</a> 关注发布动态；新版本打包完成后，这里会换成正式下载入口。
-        </p>
-
-        <div class="download-box__footer">
-          <span>系统要求：Windows 10 / 11 64 位</span>
-          <span>·</span>
-          <span>安装包由 Inno Setup 打包</span>
-          <span>·</span>
-          <span>首次运行需 .NET 10 桌面运行时</span>
+        <div class="effects-grid" data-fx-grid>
+          {effects.map((fx) => (
+            <div class="effect-cell" data-fx-cat={fx.cat}>
+              <span class="effect-cell__name">{fx.zh}</span>
+              <span class="effect-cell__en">{fx.en}</span>
+            </div>
+          ))}
         </div>
       </div>
     </div>
   </section>
+
+  <!-- 5. Release Status & Documentation -->
+  <section id="release" class="section">
+    <div class="wrap">
+      <div class="gateway-grid">
+        <div class="release-panel">
+          <span class="section-kicker">下载 · v3.2.8</span>
+          <h2 class="release-panel__title">敬请期待</h2>
+          <p class="release-panel__desc">
+            v3.2.8 尚未开放下载，正式安装包准备好后会在这里提供。可以先翻看右侧的使用说明了解功能与配置方式。
+          </p>
+
+          <div class="release-panel__actions">
+            <span class="btn btn--disabled" aria-disabled="true">敬请期待 · v3.2.8</span>
+            <a class="btn btn--primary" href={guide}>先看快速上手</a>
+            <a class="btn" href={`${base}docs/advanced/`}>性能与设置</a>
+          </div>
+
+          <div class="release-panel__specs">
+            <span>系统要求：Windows 10 / 11（64 位）</span>
+            <span>打包方式：Inno Setup，首次运行需要 .NET 10 桌面运行时</span>
+            <span>渲染管线：Direct2D 多线程工厂、纹理池 LRU 预算、Edge / FSR 1.0 超分</span>
+          </div>
+        </div>
+
+        <div>
+          <span class="section-kicker">使用说明</span>
+          <h2 class="section-title" style="font-size:clamp(1.35rem,2.4vw,1.75rem);margin-bottom:1.25rem;">
+            全部文档
+          </h2>
+          <ul class="guide-list">
+            {docs.map((doc, idx) => (
+              <li class="guide-list__item">
+                <a class="guide-list__link" href={`${base}docs/${doc.id}/`}>
+                  <span>
+                    <span class="guide-list__num">{String(idx + 1).padStart(2, '0')}</span>
+                    <span class="guide-list__title">{doc.data.title}</span>
+                  </span>
+                  <span class="guide-list__arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const stage = document.querySelector('[data-stage]') as HTMLElement | null;
+    if (stage) {
+      const hudEngine = document.querySelector('[data-hud-engine]');
+      const hudStyle = document.querySelector('[data-hud-style]');
+      const hudOutput = document.querySelector('[data-hud-output]');
+      const valLayout = document.querySelector('[data-val-layout]');
+      const valStyle = document.querySelector('[data-val-style]');
+      const valSafe = document.querySelector('[data-val-safe]');
+      const avoidState = document.querySelector('[data-avoid-state]');
+      const lyricMain = document.querySelector('[data-lyric-main]');
+      const lyricSub = document.querySelector('[data-lyric-sub]');
+      const lyricRomaji = document.querySelector('[data-lyric-romaji]');
+
+      const cues = [
+        {
+          main: '雨停之后<span class="stage-lyric__hl">街灯</span>还没熄灭',
+          sub: 'Streetlights stay lit after the rain stops',
+          romaji: 'AMEAGARI NO MACHI NO AKARI WA MADA KIENAI',
+        },
+        {
+          main: '别急着关掉<span class="stage-lyric__hl">副歌</span>里的回声',
+          sub: 'Hold on to the echo before the chorus fades',
+          romaji: 'SABI NO ZANKYO WO MADA KESANAIDE',
+        },
+        {
+          main: '把今晚这首歌<span class="stage-lyric__hl">唱完</span>再走吧',
+          sub: 'Stay until the last bar of tonight finishes',
+          romaji: 'KONYA NO UTA WO SAIGO MADE UTATTE KARA',
+        },
+      ];
+
+      const outputLabels: Record<string, string> = {
+        stage: '常规舞台',
+        alpha: '透明底 Alpha',
+        green: '绿幕 Chroma Key',
+        black: '黑幕 Screen',
+      };
+
+      const layoutLabels: Record<string, string> = {
+        classic: 'Classic',
+        partita: 'Partita',
+        cadenza: 'Cadenza',
+        tilt: 'Tilt',
+      };
+
+      const engineBtns = document.querySelectorAll<HTMLButtonElement>('[data-engine-btn]');
+      engineBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const eng = btn.dataset.engineBtn || 'folia';
+          stage.dataset.engine = eng;
+          engineBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          if (hudEngine) {
+            hudEngine.textContent = eng === 'folia' ? 'ENGINE · FOLIA STAGE' : 'ENGINE · DYNAMIC PV TIMELINE';
+          }
+        });
+      });
+
+      const outputBtns = document.querySelectorAll<HTMLButtonElement>('[data-output-btn]');
+      outputBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const out = btn.dataset.outputBtn || 'stage';
+          stage.dataset.output = out;
+          outputBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          if (hudOutput) {
+            hudOutput.textContent = `SPOUT2 · SHUNSAI-Live · ${outputLabels[out] || out}`;
+          }
+        });
+      });
+
+      const layoutBtns = document.querySelectorAll<HTMLButtonElement>('[data-layout-btn]');
+      layoutBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lay = btn.dataset.layoutBtn || 'classic';
+          stage.dataset.layout = lay;
+          layoutBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          if (valLayout) valLayout.textContent = layoutLabels[lay] || lay;
+        });
+      });
+
+      const avoidBtn = document.querySelector<HTMLButtonElement>('[data-avoid-toggle]');
+      avoidBtn?.addEventListener('click', () => {
+        const next = stage.dataset.avoid !== 'true';
+        stage.dataset.avoid = String(next);
+        avoidBtn.setAttribute('aria-pressed', String(next));
+        if (avoidState) avoidState.textContent = next ? 'ON' : 'OFF';
+        if (valSafe) valSafe.textContent = next ? '左侧留白' : '居中全幅';
+      });
+
+      const cueBtns = document.querySelectorAll<HTMLButtonElement>('[data-cue-btn]');
+      cueBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.cueBtn || 0);
+          const cue = cues[idx] || cues[0];
+          cueBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          if (lyricMain) lyricMain.innerHTML = cue.main;
+          if (lyricSub) lyricSub.textContent = cue.sub;
+          if (lyricRomaji) lyricRomaji.textContent = cue.romaji;
+        });
+      });
+
+      const applyStyle = (el: HTMLElement, scrollToStage: boolean) => {
+        const en = el.dataset.stylePick || el.dataset.styleApply || 'sumi';
+        const zh = el.dataset.styleZh || '墨与朱';
+        const bg = el.dataset.styleBg || '#151515';
+        const fg = el.dataset.styleFg || '#f4f2ec';
+        const accent = el.dataset.styleAccent || '#d62828';
+        const isLight = el.dataset.styleLight === 'true';
+
+        stage.style.backgroundColor = bg;
+        stage.style.color = fg;
+        stage.style.setProperty('--stage-accent', accent);
+        stage.dataset.lightStage = String(isLight);
+
+        if (stage.dataset.output !== 'stage') {
+          stage.dataset.output = 'stage';
+          outputBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.outputBtn === 'stage')));
+          if (hudOutput) hudOutput.textContent = 'SPOUT2 · SHUNSAI-Live · 常规舞台';
+        }
+
+        if (hudStyle) hudStyle.textContent = `STYLE · ${en} (${zh})`;
+        if (valStyle) valStyle.textContent = en;
+
+        document.querySelectorAll<HTMLElement>('[data-style-pick]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.stylePick === en));
+        });
+        document.querySelectorAll<HTMLElement>('[data-style-apply]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.styleApply === en));
+        });
+
+        if (scrollToStage) {
+          document.getElementById('workbench')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+
+      document.querySelectorAll<HTMLButtonElement>('[data-style-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => applyStyle(btn, false));
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-style-apply]').forEach((btn) => {
+        btn.addEventListener('click', () => applyStyle(btn, true));
+      });
+    }
+
+    const styleFilterBtns = document.querySelectorAll<HTMLButtonElement>('[data-style-filter]');
+    const styleCards = document.querySelectorAll<HTMLElement>('[data-style-cat]');
+    styleFilterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.styleFilter || 'all';
+        styleFilterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        styleCards.forEach((card) => {
+          card.hidden = cat !== 'all' && card.dataset.styleCat !== cat;
+        });
+      });
+    });
+
+    const fxFilterBtns = document.querySelectorAll<HTMLButtonElement>('[data-fx-filter]');
+    const fxCells = document.querySelectorAll<HTMLElement>('[data-fx-cat]');
+    fxFilterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.fxFilter || 'all';
+        fxFilterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        fxCells.forEach((cell) => {
+          cell.hidden = cat !== 'all' && cell.dataset.fxCat !== cat;
+        });
+      });
+    });
+  </script>
 </Base>

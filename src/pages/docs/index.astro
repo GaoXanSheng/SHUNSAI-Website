@@ -8,26 +8,47 @@ const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.
 
 <Base
   title="使用说明 — SHUNSAI 瞬彩"
-  description="瞬彩（ShunsaiLive）使用说明：快速上手、功能与手法、VTS 联动、直播推流（Spout）、性能与高级设置、隐私与许可。"
+  description="瞬彩（ShunsaiLive）使用说明：快速上手、功能与手法、VTS 联动、Spout 推流、性能与设置、隐私与许可。"
 >
-  <section class="doc">
+  <section class="doc-page">
     <div class="wrap wrap--narrow">
+      <div class="doc-breadcrumb">
+        <a href={base}>首页</a>
+        <span aria-hidden="true">/</span>
+        <span>使用说明</span>
+      </div>
+
       <div class="doc__head">
         <h1>使用说明</h1>
-        <p>从载入一首歌到实时推流，走一遍完整流程。</p>
+        <p>共六篇文档，首次使用从第一篇开始看，后续按需要查对应条目。</p>
       </div>
-      <ul class="doc-index">
-        {docs.map((doc) => (
-          <li>
-            <a href={`${base}docs/${doc.id}/`}>
-              <span class="doc-index__title">{doc.data.title}</span>
-              <span class="doc-index__desc">{doc.data.description}</span>
+
+      <ul class="doc-directory">
+        {docs.map((doc, idx) => (
+          <li class="doc-directory__item">
+            <a class="doc-directory__link" href={`${base}docs/${doc.id}/`}>
+              <span class="doc-directory__num">{String(idx + 1).padStart(2, '0')}</span>
+              <span>
+                <span class="doc-directory__title">{doc.data.title}</span>
+                <span class="doc-directory__desc">{doc.data.description}</span>
+              </span>
+              <span class="doc-directory__arrow" aria-hidden="true">→</span>
             </a>
           </li>
         ))}
       </ul>
-      <p class="section__desc" style="margin-top:2.5rem">
-        遇到文档没覆盖的问题？到 <a href="https://github.com/GaoXanSheng/SHUNSAI" target="_blank" rel="noopener noreferrer">GitHub</a> 提 Issue 反馈。
+
+      <p class="section-desc" style="margin-top:2.5rem;">
+        遇到文档没写到的问题，可到{' '}
+        <a
+          href="https://github.com/GaoXanSheng/SHUNSAI/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="text-decoration:underline;text-underline-offset:0.2em;"
+        >
+          GitHub Issues
+        </a>{' '}
+        反馈。
       </p>
     </div>
   </section>

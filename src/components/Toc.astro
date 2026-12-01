@@ -1,5 +1,4 @@
 ---
-// 右下角悬浮目录：headings 由 Astro 在构建时从 markdown 标题生成，展开/收起用原生 <details>。
 interface Heading {
   depth: number;
   slug: string;
@@ -12,13 +11,28 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 {
   items.length > 0 && (
-    <details class="toc">
-      <summary>目录</summary>
-      <nav class="toc__panel" aria-label="本页目录">
-        {items.map((h) => (
-          <a href={`#${h.slug}`} class={h.depth === 3 ? 'toc__sub' : undefined}>{h.text}</a>
-        ))}
-      </nav>
-    </details>
+    <>
+      <aside class="toc-desktop" aria-label="本页目录">
+        <p class="toc-desktop__title">本页目录</p>
+        <nav class="toc-desktop__list">
+          {items.map((h) => (
+            <a href={`#${h.slug}`} class={h.depth === 3 ? 'toc__sub' : undefined}>
+              {h.text}
+            </a>
+          ))}
+        </nav>
+      </aside>
+
+      <details class="toc-mobile">
+        <summary>目录</summary>
+        <nav class="toc__panel" aria-label="本页目录">
+          {items.map((h) => (
+            <a href={`#${h.slug}`} class={h.depth === 3 ? 'toc__sub' : undefined}>
+              {h.text}
+            </a>
+          ))}
+        </nav>
+      </details>
+    </>
   )
 }
